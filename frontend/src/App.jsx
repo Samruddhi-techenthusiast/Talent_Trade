@@ -1,0 +1,48 @@
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+// Auth pages (unchanged)
+import Login     from "./pages/Login";
+import Register  from "./pages/Register";
+
+// App pages
+import Dashboard      from "./pages/Dashboard";
+import Profile        from "./pages/Profile";
+import Skills         from "./pages/Skills";
+import Matches        from "./pages/Matches";
+import Trades         from "./pages/Trades";
+import Ratings        from "./pages/Ratings";
+import Notifications  from "./pages/Notifications";
+import Search         from "./pages/Search";
+
+function Protected({ children }) {
+  return <ProtectedRoute>{children}</ProtectedRoute>;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          {/* Public */}
+          <Route path="/"         element={<Navigate to="/login" replace />} />
+          <Route path="/login"    element={<Login />} />
+          <Route path="/register" element={<Register />} />
+
+          {/* Protected */}
+          <Route path="/dashboard"      element={<Protected><Dashboard /></Protected>} />
+          <Route path="/profile"        element={<Protected><Profile /></Protected>} />
+          <Route path="/skills"         element={<Protected><Skills /></Protected>} />
+          <Route path="/matches"        element={<Protected><Matches /></Protected>} />
+          <Route path="/trades"         element={<Protected><Trades /></Protected>} />
+          <Route path="/ratings"        element={<Protected><Ratings /></Protected>} />
+          <Route path="/notifications"  element={<Protected><Notifications /></Protected>} />
+          <Route path="/search"         element={<Protected><Search /></Protected>} />
+
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}

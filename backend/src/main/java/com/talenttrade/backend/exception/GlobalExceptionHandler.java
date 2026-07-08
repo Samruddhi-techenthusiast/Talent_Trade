@@ -74,7 +74,7 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage(), request);
     }
 
-    // ── Rating exceptions (NEW) ───────────────────────────────────────────────
+    // ── Rating exceptions ─────────────────────────────────────────────────────
 
     @ExceptionHandler(DuplicateRatingException.class)
     public ResponseEntity<ApiErrorResponse> handleDuplicateRating(
@@ -88,6 +88,31 @@ public class GlobalExceptionHandler {
             InvalidRatingException ex, HttpServletRequest request) {
         log.warn("Invalid rating attempt: {}", ex.getMessage());
         return build(HttpStatus.BAD_REQUEST, "Invalid Rating", ex.getMessage(), request);
+    }
+
+    // ── Notification exceptions ───────────────────────────────────────────────
+
+    @ExceptionHandler(NotificationNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleNotificationNotFound(
+            NotificationNotFoundException ex, HttpServletRequest request) {
+        log.warn("Notification not found: {}", ex.getMessage());
+        return build(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(UnauthorizedAccessException.class)
+    public ResponseEntity<ApiErrorResponse> handleUnauthorizedAccess(
+            UnauthorizedAccessException ex, HttpServletRequest request) {
+        log.warn("Unauthorized access attempt: {}", ex.getMessage());
+        return build(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage(), request);
+    }
+
+    // ── Search exceptions (NEW) ───────────────────────────────────────────────
+
+    @ExceptionHandler(InvalidSearchParameterException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidSearchParameter(
+            InvalidSearchParameterException ex, HttpServletRequest request) {
+        log.warn("Invalid search parameter: {}", ex.getMessage());
+        return build(HttpStatus.BAD_REQUEST, "Invalid Search Parameter", ex.getMessage(), request);
     }
 
     // ── Spring Security exceptions ────────────────────────────────────────────
