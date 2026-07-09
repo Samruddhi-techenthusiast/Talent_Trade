@@ -1,11 +1,13 @@
 package com.talenttrade.backend.service.impl;
 
 import com.talenttrade.backend.dto.request.UpdateProfileRequest;
+import com.talenttrade.backend.dto.response.ImageUploadResponse;
 import com.talenttrade.backend.dto.response.UserProfileResponse;
 import com.talenttrade.backend.exception.ResourceNotFoundException;
 import com.talenttrade.backend.model.entity.User;
 import com.talenttrade.backend.repository.UserRepository;
 import com.talenttrade.backend.security.UserPrincipal;
+import com.talenttrade.backend.service.FileUploadService;
 import com.talenttrade.backend.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,13 +16,51 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-
+import org.springframework.web.multipart.MultipartFile;
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
+    private static final String PROFILE_FOLDER = "profile-images";
+
     private final UserRepository userRepository;
+    private final FileUploadService fileUploadService;
+
+    // ── Profile Image Upload ──────────────────────────────────────────────────
+
+    @Override
+    @Transactional
+    public ImageUploadResponse uploadProfileImage(MultipartFile file, UserPrincipal currentUser) {
+        User user = resolveCurrentUser();
+        log.info("Profile image upload requested by user id={}", user.getId());
+
+        // If user already has a profile image, delete the old one from Cloudinary
+        // before uploading the new one. This keeps cloud storage clean.
+        if (StringUtils.hasText(user.getProfileImagePublicId())) {
+            log.info("Deleting old profile image publicId={} for user id={}",
+                    user.getProfileImagePublicId(), user.getId());
+            fileUploadService.deleteImage(user.getProfileImagePublicId());
+        }
+
+        // Upload new image — returns [secureUrl, publicId]
+        String[] result = fileUploadService.uploadImage(file, PROFILE_FOLDER);
+        String imageUrl  = result[0];
+        String publicId  = result[1];
+
+        // Persist both the URL (for display) and the publicId (for future deletion)
+        user.setProfileImageUrl(imageUrl);
+        user.setProfileImagePublicId(publicId);
+        userRepository.save(user);
+
+        log.info("Profile image updated: user id={} url={}", user.getId(), imageUrl);
+
+        return ImageUploadResponse.builder()
+                .imageUrl(imageUrl)
+                .publicId(publicId)
+                .message("Profile image updated successfully.")
+                .build();
+    }
 
     // ── Public API ────────────────────────────────────────────────────────────
 

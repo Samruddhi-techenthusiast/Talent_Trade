@@ -12,7 +12,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -20,6 +20,27 @@ import java.util.Map;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    // ── File upload exceptions ────────────────────────────────────────────────────
+
+    // Handler 1: our own validation (wrong type, client-side size check)
+    @ExceptionHandler(FileUploadException.class)
+    public ResponseEntity<ApiErrorResponse> handleFileUpload(
+            FileUploadException ex, HttpServletRequest request) {
+
+        return build(HttpStatus.BAD_REQUEST, "File Upload Error", ex.getMessage(), request);
+    }
+
+    // Handler 2: Spring's multipart size limit (spring.servlet.multipart.max-file-size)
+// Without this handler, Spring returns a generic 500 when the limit is exceeded.
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleMaxUploadSize(
+            MaxUploadSizeExceededException ex, HttpServletRequest request) {
+
+        return build(HttpStatus.BAD_REQUEST, "File Too Large",
+                "File size exceeds the maximum limit of 5 MB. Please upload a smaller image.",
+                request);
+    }
 
     // ── Domain exceptions ─────────────────────────────────────────────────────
 

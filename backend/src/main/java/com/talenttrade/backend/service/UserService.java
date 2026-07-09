@@ -1,7 +1,10 @@
 package com.talenttrade.backend.service;
 
 import com.talenttrade.backend.dto.request.UpdateProfileRequest;
+import com.talenttrade.backend.dto.response.ImageUploadResponse;
 import com.talenttrade.backend.dto.response.UserProfileResponse;
+import com.talenttrade.backend.security.UserPrincipal;
+import org.springframework.web.multipart.MultipartFile;
 
 public interface UserService {
 
@@ -10,6 +13,7 @@ public interface UserService {
      * Resolves identity from the Spring Security context.
      */
     UserProfileResponse getCurrentUserProfile();
+
 
     /**
      * Updates profile fields of the currently authenticated user.
@@ -28,4 +32,6 @@ public interface UserService {
      * @throws com.talenttrade.backend.exception.ResourceNotFoundException if no user with that ID exists
      */
     UserProfileResponse getUserById(Long id);
+
+    ImageUploadResponse uploadProfileImage(MultipartFile file, UserPrincipal currentUser);
 }
