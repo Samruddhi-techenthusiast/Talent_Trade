@@ -1,6 +1,7 @@
 package com.talenttrade.backend.controller;
 
 import com.talenttrade.backend.dto.request.SkillRequest;
+import com.talenttrade.backend.dto.response.ImageUploadResponse;
 import com.talenttrade.backend.dto.response.SkillResponse;
 import com.talenttrade.backend.security.UserPrincipal;
 import com.talenttrade.backend.service.SkillService;
@@ -8,10 +9,12 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -26,13 +29,6 @@ public class SkillController {
     /**
      * POST /api/skills
      * Add a new skill for the authenticated user.
-     *
-     * Request body:
-     * {
-     *   "name": "Spring Boot",
-     *   "level": "INTERMEDIATE",
-     *   "experienceInYears": 2
-     * }
      */
     @PostMapping
     @PreAuthorize("isAuthenticated()")
@@ -62,13 +58,6 @@ public class SkillController {
     /**
      * PUT /api/skills/{id}
      * Update an existing skill. Only the owner can update it.
-     *
-     * Request body:
-     * {
-     *   "name": "Spring Boot",
-     *   "level": "ADVANCED",
-     *   "experienceInYears": 3
-     * }
      */
     @PutMapping("/{id}")
     @PreAuthorize("isAuthenticated()")
@@ -96,5 +85,33 @@ public class SkillController {
         log.info("DELETE /api/skills/{} by user id={}", id, currentUser.getId());
         skillService.deleteSkill(id, currentUser);
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * POST /api/skills/{id}/image
+     *
+     * Uploads or replaces the image for a specific skill.
+     * Only the owner of the skill can upload an image for it.
+     *
+     * Request: multipart/form-data, field name "file"
+     * Max size: 5MB (enforced by spring.servlet.multipart.max-file-size)
+     * Allowed types: JPEG, PNG, WebP, GIF
+     *
+     * On success, the old Cloudinary asset is deleted and the new one stored.
+     * The response includes the CDN URL for immediate display in the frontend.
+     */
+    @PostMapping(
+            value = "/{id}/image",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ImageUploadResponse> uploadSkillImage(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file,
+            @AuthenticationPrincipal UserPrincipal currentUser) {
+
+        log.info("POST /api/skills/{}/image by user id={}", id, currentUser.getId());
+        ImageUploadResponse response = skillService.uploadSkillImage(id, file, currentUser);
+        return ResponseEntity.ok(response);
     }
 }

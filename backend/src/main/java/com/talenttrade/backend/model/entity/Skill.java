@@ -17,10 +17,9 @@ import java.time.LocalDateTime;
                 )
         },
         indexes = {
-                @Index(name = "idx_skill_user_id", columnList = "user_id"),
+                @Index(name = "idx_skill_user_id",  columnList = "user_id"),
                 @Index(name = "idx_skill_name_type", columnList = "name, skill_type"),
-                // NEW — supports category filtering in the Search module
-                @Index(name = "idx_skill_category", columnList = "category")
+                @Index(name = "idx_skill_category",  columnList = "category")
         }
 )
 @Getter
@@ -37,12 +36,6 @@ public class Skill {
     @Column(nullable = false, length = 100)
     private String name;
 
-    /**
-     * NEW — broad grouping for search/filter (e.g. "Programming", "Design",
-     * "Music", "Language"). Nullable for backward compatibility with skills
-     * created before this column existed; the search module treats a null
-     * category as simply excluded from any category filter.
-     */
     @Column(length = 60)
     private String category;
 
@@ -64,6 +57,27 @@ public class Skill {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    // ── Image fields (Feature 2) ──────────────────────────────────────────────
+
+    /**
+     * CDN URL returned by Cloudinary after upload.
+     * Used by the frontend to display the skill image.
+     * Nullable — most skills will not have an image initially.
+     */
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
+    /**
+     * Cloudinary internal asset identifier.
+     * Required to delete or replace the image via the Cloudinary API.
+     * Stored separately from imageUrl so we can clean up cloud storage
+     * when the user uploads a new image or deletes the skill entirely.
+     */
+    @Column(name = "image_public_id", length = 300)
+    private String imagePublicId;
+
+    // ── Audit fields ──────────────────────────────────────────────────────────
 
     @CreationTimestamp
     @Column(updatable = false)

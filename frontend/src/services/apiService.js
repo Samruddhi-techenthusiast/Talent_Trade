@@ -5,6 +5,20 @@ export const skillsService = {
   addSkill:     (data)  => axiosInstance.post("/skills", data).then(r => r.data),
   updateSkill:  (id, d) => axiosInstance.put(`/skills/${id}`, d).then(r => r.data),
   deleteSkill:  (id)    => axiosInstance.delete(`/skills/${id}`),
+
+  /**
+   * Uploads or replaces the image for a skill.
+   * The hook (useSkillImageUpload) handles this call directly using
+   * multipart/form-data — this method is provided for completeness
+   * and for any future use that doesn't go through the hook.
+   *
+   * @param {number}    skillId  - the skill's database ID
+   * @param {FormData}  formData - must contain a "file" key
+   */
+  uploadSkillImage: (skillId, formData) =>
+      axiosInstance.post(`/skills/${skillId}/image`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      }).then(r => r.data),
 };
 
 export const tradesService = {
