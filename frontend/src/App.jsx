@@ -2,9 +2,12 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 
-// Auth pages (unchanged)
-import Login     from "./pages/Login";
-import Register  from "./pages/Register";
+// Auth pages
+import Login            from "./pages/Login";
+import Register         from "./pages/Register";
+import VerifyEmail      from "./pages/VerifyEmail";        // Feature 3
+import ForgotPassword   from "./pages/ForgotPassword";    // Feature 4
+import ResetPassword    from "./pages/ResetPassword";     // Feature 5
 
 // App pages
 import Dashboard      from "./pages/Dashboard";
@@ -22,27 +25,30 @@ function Protected({ children }) {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          {/* Public */}
-          <Route path="/"         element={<Navigate to="/login" replace />} />
-          <Route path="/login"    element={<Login />} />
-          <Route path="/register" element={<Register />} />
+      <BrowserRouter>
+        <AuthProvider>
+          <Routes>
+            {/* ── Public ─────────────────────────────────────────────────── */}
+            <Route path="/"                   element={<Navigate to="/login" replace />} />
+            <Route path="/login"              element={<Login />} />
+            <Route path="/register"           element={<Register />} />
+            <Route path="/verify-email"       element={<VerifyEmail />} />
+            <Route path="/forgot-password"    element={<ForgotPassword />} />
+            <Route path="/reset-password"     element={<ResetPassword />} />
 
-          {/* Protected */}
-          <Route path="/dashboard"      element={<Protected><Dashboard /></Protected>} />
-          <Route path="/profile"        element={<Protected><Profile /></Protected>} />
-          <Route path="/skills"         element={<Protected><Skills /></Protected>} />
-          <Route path="/matches"        element={<Protected><Matches /></Protected>} />
-          <Route path="/trades"         element={<Protected><Trades /></Protected>} />
-          <Route path="/ratings"        element={<Protected><Ratings /></Protected>} />
-          <Route path="/notifications"  element={<Protected><Notifications /></Protected>} />
-          <Route path="/search"         element={<Protected><Search /></Protected>} />
+            {/* ── Protected ──────────────────────────────────────────────── */}
+            <Route path="/dashboard"      element={<Protected><Dashboard /></Protected>} />
+            <Route path="/profile"        element={<Protected><Profile /></Protected>} />
+            <Route path="/skills"         element={<Protected><Skills /></Protected>} />
+            <Route path="/matches"        element={<Protected><Matches /></Protected>} />
+            <Route path="/trades"         element={<Protected><Trades /></Protected>} />
+            <Route path="/ratings"        element={<Protected><Ratings /></Protected>} />
+            <Route path="/notifications"  element={<Protected><Notifications /></Protected>} />
+            <Route path="/search"         element={<Protected><Search /></Protected>} />
 
-          <Route path="*" element={<Navigate to="/login" replace />} />
-        </Routes>
-      </AuthProvider>
-    </BrowserRouter>
+            <Route path="*" element={<Navigate to="/login" replace />} />
+          </Routes>
+        </AuthProvider>
+      </BrowserRouter>
   );
 }

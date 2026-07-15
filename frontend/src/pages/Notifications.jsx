@@ -1,4 +1,13 @@
 import { useState, useEffect } from "react";
+import { LuArrowLeftRight } from "react-icons/lu";
+import {
+  FiCheckCircle,
+  FiXCircle,
+  FiAward,
+  FiUsers,
+  FiBell,
+  FiCheck,
+} from "react-icons/fi";
 import AppLayout from "../components/shared/AppLayout";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
@@ -6,141 +15,204 @@ import { PageLoader } from "../components/ui/Loader";
 import { notificationsService } from "../services/apiService";
 import { toast } from "react-toastify";
 
-const TYPE_ICON = {
-  TRADE_REQUEST:   "⇄",
-  TRADE_ACCEPTED:  "✅",
-  TRADE_REJECTED:  "❌",
-  TRADE_COMPLETED: "🎉",
-  NEW_MATCH_FOUND: "✦",
-  RATING_RECEIVED: "★",
+// ── Notification type → icon + colour ────────────────────────────────────────
+const TYPE_CONFIG = {
+  TRADE_REQUEST:   { Icon: LuArrowLeftRight, bg: "bg-blue-50",   text: "text-blue-600"   },
+  TRADE_ACCEPTED:  { Icon: FiCheckCircle,    bg: "bg-green-50",  text: "text-green-600"  },
+  TRADE_REJECTED:  { Icon: FiXCircle,        bg: "bg-red-50",    text: "text-red-500"    },
+  TRADE_COMPLETED: { Icon: FiCheckCircle,    bg: "bg-brand-50",  text: "text-brand-600"  },
+  NEW_MATCH_FOUND: { Icon: FiUsers,          bg: "bg-purple-50", text: "text-purple-600" },
+  RATING_RECEIVED: { Icon: FiAward,          bg: "bg-amber-50",  text: "text-amber-600"  },
 };
 
-export default function Notifications() {
-  const [data, setData]           = useState({ notifications:[], totalPages:1 });
-  const [page, setPage]           = useState(0);
-  const [loading, setLoading]     = useState(true);
-  const [markingAll, setMarkingAll] = useState(false);
-  const [markingId, setMarkingId] = useState(null);
+const DEFAULT_CONFIG = { Icon: FiBell, bg: "bg-slate-100", text: "text-slate-500" };
 
-  useEffect(() => { fetchPage(page); }, [page]);
+// ── Single notification row ───────────────────────────────────────────────────
+function NotificationRow({ notification, onMarkRead, marking }) {
+  const { id, title, message, notificationType, isRead, createdAt } = notification;
+  const { Icon, bg, text } = TYPE_CONFIG[notificationType] || DEFAULT_CONFIG;
+
+  return (
+      <div
+          className={`flex items-start gap-4 rounded-xl border px-5 py-4 transition-colors
+        ${isRead ? "border-border bg-white" : "border-brand-100 bg-brand-50"}`}
+      >
+        {/* Type icon */}
+        <div
+            className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg ${bg}`}
+        >
+          <Icon className={`h-4 w-4 ${text}`} />
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 min-w-0">
+          <p
+              className={`text-sm font-semibold leading-snug
+            ${isRead ? "text-slate-700" : "text-slate-900"}`}
+          >
+            {title}
+          </p>
+          <p className="mt-0.5 text-sm text-slate-500 leading-relaxed">{message}</p>
+          <p className="mt-1.5 text-xs text-slate-400">
+            {createdAt ? new Date(createdAt).toLocaleString() : ""}
+          </p>
+        </div>
+
+        {/* Unread indicator + mark-read action */}
+        {!isRead && (
+            <div className="flex flex-shrink-0 items-center gap-2 pt-0.5">
+              <span className="h-2 w-2 rounded-full bg-brand-500" />
+              <button
+                  disabled={marking}
+                  onClick={() => onMarkRead(id)}
+                  className="flex items-center gap-1 text-xs font-medium text-brand-600
+              hover:text-brand-700 transition-colors disabled:opacity-50"
+              >
+                {marking ? (
+                    <span className="h-3 w-3 animate-spin rounded-full border border-brand-300 border-t-brand-600" />
+                ) : (
+                    <FiCheck className="h-3 w-3" />
+                )}
+                Mark read
+              </button>
+            </div>
+        )}
+      </div>
+  );
+}
+
+// ── Page ──────────────────────────────────────────────────────────────────────
+export default function Notifications() {
+  const [data, setData]             = useState({ notifications: [], totalPages: 1 });
+  const [page, setPage]             = useState(0);
+  const [loading, setLoading]       = useState(true);
+  const [markingAll, setMarkingAll] = useState(false);
+  const [markingId, setMarkingId]   = useState(null);
+
+  useEffect(() => {
+    fetchPage(page);
+  }, [page]);
 
   async function fetchPage(p) {
     setLoading(true);
     try {
-      const res = await notificationsService.getAll(p);
-      setData(res);
-    } catch { toast.error("Failed to load notifications."); }
-    finally { setLoading(false); }
+      setData(await notificationsService.getAll(p));
+    } catch {
+      toast.error("Failed to load notifications.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleMarkRead(id) {
     setMarkingId(id);
     try {
       await notificationsService.markRead(id);
-      setData(prev => ({
+      setData((prev) => ({
         ...prev,
-        notifications: prev.notifications.map(n => n.id === id ? { ...n, isRead: true } : n),
+        notifications: prev.notifications.map((n) =>
+            n.id === id ? { ...n, isRead: true } : n
+        ),
       }));
-    } catch { toast.error("Failed to mark as read."); }
-    finally { setMarkingId(null); }
+    } catch {
+      toast.error("Failed to mark as read.");
+    } finally {
+      setMarkingId(null);
+    }
   }
 
   async function handleMarkAll() {
     setMarkingAll(true);
     try {
       await notificationsService.markAllRead();
-      setData(prev => ({
+      setData((prev) => ({
         ...prev,
-        notifications: prev.notifications.map(n => ({ ...n, isRead: true })),
+        notifications: prev.notifications.map((n) => ({ ...n, isRead: true })),
       }));
       toast.success("All notifications marked as read.");
-    } catch { toast.error("Failed to mark all as read."); }
-    finally { setMarkingAll(false); }
+    } catch {
+      toast.error("Failed to mark all as read.");
+    } finally {
+      setMarkingAll(false);
+    }
   }
 
   const notifications = data.notifications || [];
-  const unreadCount   = notifications.filter(n => !n.isRead).length;
+  const unreadCount   = notifications.filter((n) => !n.isRead).length;
 
   return (
-    <AppLayout>
-      <div className="mb-5 flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">Notifications</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            {unreadCount > 0 ? `${unreadCount} unread` : "All caught up"}
-          </p>
+      <AppLayout>
+        {/* Header */}
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">Notifications</h1>
+            <p className="mt-0.5 text-sm text-slate-500">
+              {unreadCount > 0 ? `${unreadCount} unread` : "All caught up"}
+            </p>
+          </div>
+          {unreadCount > 0 && (
+              <Button
+                  variant="secondary"
+                  size="sm"
+                  loading={markingAll}
+                  onClick={handleMarkAll}
+              >
+                <FiCheck className="h-3.5 w-3.5" />
+                Mark all as read
+              </Button>
+          )}
         </div>
-        {unreadCount > 0 && (
-          <Button variant="secondary" size="sm" loading={markingAll} onClick={handleMarkAll}>
-            Mark all as read
-          </Button>
-        )}
-      </div>
 
-      {loading ? <PageLoader /> : notifications.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-white p-12 text-center">
-          <p className="text-4xl mb-3">🔔</p>
-          <p className="font-semibold text-slate-700">No notifications yet</p>
-          <p className="text-sm text-slate-400 mt-1">
-            We'll notify you when someone sends a trade request or accepts yours.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {notifications.map(n => (
-            <div key={n.id}
-              className={`flex items-start gap-4 rounded-xl border px-5 py-4 transition-colors
-                ${n.isRead ? "border-border bg-white" : "border-brand-100 bg-brand-50"}`}>
-
-              {/* Icon */}
-              <div className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-lg
-                ${n.isRead ? "bg-slate-100" : "bg-brand-100"}`}>
-                {TYPE_ICON[n.notificationType] || "🔔"}
+        {/* Content */}
+        {loading ? (
+            <PageLoader />
+        ) : notifications.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-white py-16 px-6 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 mb-3">
+                <FiBell className="h-5 w-5 text-slate-400" />
               </div>
-
-              {/* Body */}
-              <div className="flex-1 min-w-0">
-                <p className={`text-sm font-semibold ${n.isRead ? "text-slate-700" : "text-slate-900"}`}>
-                  {n.title}
-                </p>
-                <p className="text-sm text-slate-500 mt-0.5 leading-relaxed">{n.message}</p>
-                <p className="text-xs text-slate-400 mt-1.5">
-                  {n.createdAt ? new Date(n.createdAt).toLocaleString() : ""}
-                </p>
-              </div>
-
-              {/* Unread dot + action */}
-              {!n.isRead && (
-                <div className="flex flex-shrink-0 items-center gap-2 pt-1">
-                  <span className="h-2 w-2 rounded-full bg-brand-600" />
-                  <button
-                    disabled={markingId === n.id}
-                    onClick={() => handleMarkRead(n.id)}
-                    className="text-xs text-brand-600 hover:underline font-medium whitespace-nowrap disabled:opacity-50"
-                  >
-                    {markingId === n.id ? "…" : "Mark read"}
-                  </button>
-                </div>
-              )}
+              <p className="font-medium text-slate-700 text-sm">No notifications yet</p>
+              <p className="text-xs text-slate-400 mt-1">
+                You'll be notified when someone sends or responds to a trade request.
+              </p>
             </div>
-          ))}
-        </div>
-      )}
+        ) : (
+            <div className="space-y-2">
+              {notifications.map((n) => (
+                  <NotificationRow
+                      key={n.id}
+                      notification={n}
+                      onMarkRead={handleMarkRead}
+                      marking={markingId === n.id}
+                  />
+              ))}
+            </div>
+        )}
 
-      {/* Pagination */}
-      {data.totalPages > 1 && (
-        <div className="mt-6 flex items-center justify-center gap-3">
-          <Button variant="secondary" size="sm" disabled={page === 0} onClick={() => setPage(p => p - 1)}>
-            ← Previous
-          </Button>
-          <span className="text-sm text-slate-500">
-            Page {page + 1} of {data.totalPages}
+        {/* Pagination */}
+        {data.totalPages > 1 && (
+            <div className="mt-6 flex items-center justify-center gap-3">
+              <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={page === 0}
+                  onClick={() => setPage((p) => p - 1)}
+              >
+                Previous
+              </Button>
+              <span className="text-sm text-slate-500">
+            {page + 1} / {data.totalPages}
           </span>
-          <Button variant="secondary" size="sm" disabled={page >= data.totalPages - 1} onClick={() => setPage(p => p + 1)}>
-            Next →
-          </Button>
-        </div>
-      )}
-    </AppLayout>
+              <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={page >= data.totalPages - 1}
+                  onClick={() => setPage((p) => p + 1)}
+              >
+                Next
+              </Button>
+            </div>
+        )}
+      </AppLayout>
   );
 }

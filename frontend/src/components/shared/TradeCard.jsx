@@ -1,47 +1,130 @@
+import { FiClock, FiCheckCircle, FiXCircle, FiSlash } from "react-icons/fi";
+import { LuArrowLeftRight } from "react-icons/lu";
 import Avatar from "../ui/Avatar";
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
-const statusCfg = {
-  PENDING:   { label:"Pending",   variant:"amber" },
-  ACCEPTED:  { label:"Accepted",  variant:"green" },
-  REJECTED:  { label:"Rejected",  variant:"red"   },
-  COMPLETED: { label:"Completed", variant:"blue"  },
-  CANCELLED: { label:"Cancelled", variant:"gray"  },
+
+const statusConfig = {
+  PENDING:   { label: "Pending",   variant: "amber", Icon: FiClock        },
+  ACCEPTED:  { label: "Accepted",  variant: "green", Icon: FiCheckCircle  },
+  REJECTED:  { label: "Rejected",  variant: "red",   Icon: FiXCircle      },
+  COMPLETED: { label: "Completed", variant: "blue",  Icon: FiCheckCircle  },
+  CANCELLED: { label: "Cancelled", variant: "gray",  Icon: FiSlash        },
 };
-export default function TradeCard({ trade, currentUserId, onAccept, onReject, onComplete, loading }) {
-  const { tradeId, senderName, senderId, receiverName, receiverId, offeredSkill, requestedSkill, status, message, createdAt } = trade;
-  const cfg = statusCfg[status] || { label:status, variant:"gray" };
-  const isSender = senderId === currentUserId;
+
+export default function TradeCard({
+                                    trade,
+                                    currentUserId,
+                                    onAccept,
+                                    onReject,
+                                    onComplete,
+                                    loading,
+                                  }) {
+  const {
+    tradeId,
+    senderName,
+    senderId,
+    receiverName,
+    receiverId,
+    offeredSkill,
+    requestedSkill,
+    status,
+    message,
+    createdAt,
+  } = trade;
+
+  const cfg       = statusConfig[status] || { label: status, variant: "gray", Icon: FiClock };
+  const isSender   = senderId   === currentUserId;
   const isReceiver = receiverId === currentUserId;
-  const otherName = isSender ? receiverName : senderName;
+  const otherName  = isSender ? receiverName : senderName;
+  const StatusIcon = cfg.Icon;
+
   return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Avatar name={otherName} size="sm" />
-          <div>
-            <p className="text-sm font-semibold text-slate-900">{otherName}</p>
-            <p className="text-xs text-slate-400">{isSender?"You sent":"Received"} · {createdAt ? new Date(createdAt).toLocaleDateString() : ""}</p>
+      <Card className="flex flex-col gap-4">
+
+        {/* Header — avatar + name + status */}
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Avatar name={otherName} size="sm" />
+            <div>
+              <p className="text-sm font-semibold text-slate-900">{otherName}</p>
+              <p className="text-xs text-slate-400">
+                {isSender ? "You sent" : "Received from them"} ·{" "}
+                {createdAt ? new Date(createdAt).toLocaleDateString() : ""}
+              </p>
+            </div>
+          </div>
+
+          <Badge variant={cfg.variant} className="flex items-center gap-1.5">
+            <StatusIcon className="h-3 w-3" />
+            {cfg.label}
+          </Badge>
+        </div>
+
+        {/* Skill swap row */}
+        <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3">
+          <div className="flex-1 text-center">
+            <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wide mb-1">
+              Offering
+            </p>
+            <p className="text-sm font-semibold text-slate-800 truncate">{offeredSkill}</p>
+          </div>
+
+          <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-white border border-border shadow-sm">
+            <LuArrowLeftRight className="h-3.5 w-3.5 text-slate-400" />
+          </div>
+
+          <div className="flex-1 text-center">
+            <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wide mb-1">
+              For
+            </p>
+            <p className="text-sm font-semibold text-slate-800 truncate">{requestedSkill}</p>
           </div>
         </div>
-        <Badge variant={cfg.variant}>{cfg.label}</Badge>
-      </div>
-      <div className="flex items-center gap-3 rounded-lg bg-slate-50 px-4 py-3 text-sm">
-        <div className="text-center flex-1"><p className="text-xs text-slate-400 mb-0.5">Offering</p><p className="font-medium text-slate-800">{offeredSkill}</p></div>
-        <div className="text-slate-300 font-bold">⇄</div>
-        <div className="text-center flex-1"><p className="text-xs text-slate-400 mb-0.5">For</p><p className="font-medium text-slate-800">{requestedSkill}</p></div>
-      </div>
-      {message && <p className="text-sm text-slate-500 italic">"{message}"</p>}
-      {status === "PENDING" && isReceiver && (
-        <div className="flex gap-2">
-          <Button variant="primary" size="sm" fullWidth loading={loading} onClick={()=>onAccept(tradeId)}>Accept</Button>
-          <Button variant="danger"  size="sm" fullWidth loading={loading} onClick={()=>onReject(tradeId)}>Reject</Button>
-        </div>
-      )}
-      {status === "ACCEPTED" && (isSender||isReceiver) && (
-        <Button variant="secondary" size="sm" fullWidth loading={loading} onClick={()=>onComplete(tradeId)}>Mark as Completed</Button>
-      )}
-    </Card>
+
+        {/* Optional message */}
+        {message && (
+            <p className="text-sm text-slate-500 italic border-l-2 border-slate-200 pl-3">
+              "{message}"
+            </p>
+        )}
+
+        {/* Actions — only shown when relevant */}
+        {status === "PENDING" && isReceiver && (
+            <div className="flex gap-2">
+              <Button
+                  variant="primary"
+                  size="sm"
+                  fullWidth
+                  loading={loading}
+                  onClick={() => onAccept(tradeId)}
+              >
+                Accept
+              </Button>
+              <Button
+                  variant="danger"
+                  size="sm"
+                  fullWidth
+                  loading={loading}
+                  onClick={() => onReject(tradeId)}
+              >
+                Decline
+              </Button>
+            </div>
+        )}
+
+        {status === "ACCEPTED" && (isSender || isReceiver) && (
+            <Button
+                variant="secondary"
+                size="sm"
+                fullWidth
+                loading={loading}
+                onClick={() => onComplete(tradeId)}
+            >
+              Mark as Completed
+            </Button>
+        )}
+      </Card>
   );
 }
