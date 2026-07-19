@@ -9,6 +9,7 @@ import {
   FiStar,
   FiBell,
   FiSearch,
+  FiCalendar,
   FiMenu,
   FiLogOut,
   FiSettings,
@@ -22,6 +23,7 @@ const NAV = [
   { to: "/skills",        label: "Skills",          Icon: FiZap        },
   { to: "/matches",       label: "Matches",         Icon: FiUsers      },
   { to: "/trades",        label: "Trades",          Icon: FiRefreshCw  },
+  { to: "/meetings",      label: "Meetings",        Icon: FiCalendar   },
   { to: "/ratings",       label: "Ratings",         Icon: FiStar       },
   { to: "/notifications", label: "Notifications",   Icon: FiBell       },
   { to: "/search",        label: "Search",          Icon: FiSearch     },
@@ -46,7 +48,7 @@ export default function AppLayout({ children }) {
             />
         )}
 
-        {/* ── SIDEBAR ──────────────────────────────────────────────────────────── */}
+        {/* ── SIDEBAR ────────────────────────────────────────────────────────── */}
         <aside
             className={`fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-border
           bg-white transition-transform duration-200
@@ -54,7 +56,8 @@ export default function AppLayout({ children }) {
         >
           {/* Brand */}
           <div className="flex h-16 items-center gap-2.5 border-b border-border px-5 flex-shrink-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white text-sm font-bold select-none">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600
+            text-white text-sm font-bold select-none">
               TT
             </div>
             <span className="font-semibold text-slate-900 text-[15px]">Talent Trade</span>
@@ -80,7 +83,10 @@ export default function AppLayout({ children }) {
                       <>
                         <Icon
                             className={`h-[18px] w-[18px] flex-shrink-0 transition-colors
-                      ${isActive ? "text-brand-600" : "text-slate-400 group-hover:text-slate-600"}`}
+                      ${isActive
+                                ? "text-brand-600"
+                                : "text-slate-400 group-hover:text-slate-600"
+                            }`}
                         />
                         {label}
                       </>
@@ -103,14 +109,13 @@ export default function AppLayout({ children }) {
           </div>
         </aside>
 
-        {/* ── MAIN AREA ────────────────────────────────────────────────────────── */}
+        {/* ── MAIN AREA ──────────────────────────────────────────────────────── */}
         <div className="flex flex-1 flex-col lg:pl-60">
 
           {/* Top navbar */}
           <header className="sticky top-0 z-10 flex h-16 items-center justify-between
           border-b border-border bg-white px-4 lg:px-6 flex-shrink-0">
 
-            {/* Mobile menu button */}
             <button
                 className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
                 onClick={() => setSidebarOpen(true)}
@@ -119,7 +124,7 @@ export default function AppLayout({ children }) {
               <FiMenu className="h-5 w-5" />
             </button>
 
-            {/* Global search (read-only trigger — navigates to /search) */}
+            {/* Global search (read-only trigger) */}
             <div className="relative hidden sm:block w-64">
               <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                 <FiSearch className="h-4 w-4 text-slate-400" />
@@ -131,13 +136,12 @@ export default function AppLayout({ children }) {
                   onFocus={() => navigate("/search")}
                   className="w-full cursor-pointer rounded-lg border border-border bg-slate-50
                 py-2 pl-9 pr-4 text-sm text-slate-700 placeholder:text-slate-400
-                focus:outline-none transition-colors hover:border-slate-300"
+                focus:outline-none hover:border-slate-300 transition-colors"
               />
             </div>
 
             {/* Right actions */}
             <div className="flex items-center gap-1 ml-auto">
-              {/* Notifications */}
               <button
                   onClick={() => navigate("/notifications")}
                   className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100 transition-colors"
@@ -162,16 +166,12 @@ export default function AppLayout({ children }) {
                       <div className="fixed inset-0 z-10" onClick={() => setProfileOpen(false)} />
                       <div className="absolute right-0 top-full z-20 mt-2 w-56 rounded-xl
                     border border-border bg-white shadow-lg overflow-hidden">
-
-                        {/* User info */}
                         <div className="border-b border-border px-4 py-3">
                           <p className="font-medium text-slate-900 text-sm truncate">
                             {user?.fullName}
                           </p>
                           <p className="text-xs text-slate-400 truncate mt-0.5">{user?.email}</p>
                         </div>
-
-                        {/* Menu items */}
                         <div className="p-1.5 space-y-0.5">
                           <button
                               onClick={() => { setProfileOpen(false); navigate("/profile"); }}
@@ -182,12 +182,12 @@ export default function AppLayout({ children }) {
                             View Profile
                           </button>
                           <button
-                              onClick={() => { setProfileOpen(false); navigate("/search"); }}
+                              onClick={() => { setProfileOpen(false); navigate("/meetings"); }}
                               className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2
                           text-left text-sm text-slate-700 hover:bg-slate-50 transition-colors"
                           >
-                            <FiSettings className="h-4 w-4 text-slate-400" />
-                            Settings
+                            <FiCalendar className="h-4 w-4 text-slate-400" />
+                            My Meetings
                           </button>
                           <div className="border-t border-border my-1" />
                           <button

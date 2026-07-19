@@ -1,53 +1,33 @@
 package com.talenttrade.backend.service;
 
 import com.talenttrade.backend.dto.request.SkillRequest;
+import com.talenttrade.backend.dto.response.ImageUploadResponse;
 import com.talenttrade.backend.dto.response.SkillResponse;
 import com.talenttrade.backend.security.UserPrincipal;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 public interface SkillService {
 
-    /**
-     * Adds a new skill for the currently authenticated user.
-     *
-     * @param request       validated skill data
-     * @param currentUser   injected from JWT via @AuthenticationPrincipal
-     * @return              the created SkillResponse
-     * @throws com.talenttrade.backend.exception.DuplicateResourceException
-     *         if the user already has a skill with the same name
-     */
     SkillResponse addSkill(SkillRequest request, UserPrincipal currentUser);
 
-    /**
-     * Returns all skills belonging to the currently authenticated user.
-     *
-     * @param currentUser   injected from JWT via @AuthenticationPrincipal
-     * @return              list of SkillResponse, ordered newest-first
-     */
     List<SkillResponse> getMySkills(UserPrincipal currentUser);
 
-    /**
-     * Updates an existing skill.
-     * Only the owner of the skill is allowed to perform this operation.
-     *
-     * @param skillId       ID of the skill to update
-     * @param request       updated skill data
-     * @param currentUser   injected from JWT via @AuthenticationPrincipal
-     * @return              updated SkillResponse
-     * @throws com.talenttrade.backend.exception.ResourceNotFoundException
-     *         if the skill does not exist or does not belong to the current user
-     */
     SkillResponse updateSkill(Long skillId, SkillRequest request, UserPrincipal currentUser);
 
-    /**
-     * Deletes a skill by ID.
-     * Only the owner of the skill is allowed to perform this operation.
-     *
-     * @param skillId       ID of the skill to delete
-     * @param currentUser   injected from JWT via @AuthenticationPrincipal
-     * @throws com.talenttrade.backend.exception.ResourceNotFoundException
-     *         if the skill does not exist or does not belong to the current user
-     */
     void deleteSkill(Long skillId, UserPrincipal currentUser);
+
+    /**
+     * Uploads or replaces the image for a specific skill.
+     * Only the owner of the skill can upload an image for it.
+     * If the skill already has an image, the old Cloudinary asset is deleted
+     * before the new one is stored — prevents orphaned cloud assets.
+     *
+     * @param skillId     ID of the skill to attach the image to
+     * @param file        the image file from the multipart request
+     * @param currentUser injected from JWT via @AuthenticationPrincipal
+     * @return            upload confirmation with CDN URL and publicId
+     */
+    ImageUploadResponse uploadSkillImage(Long skillId, MultipartFile file, UserPrincipal currentUser);
 }
