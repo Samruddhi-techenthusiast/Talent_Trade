@@ -30,10 +30,10 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
-    private final UserRepository         userRepository;
-    private final PasswordEncoder        passwordEncoder;
-    private final AuthenticationManager  authenticationManager;
-    private final JwtTokenProvider       jwtTokenProvider;
+    private final UserRepository        userRepository;
+    private final PasswordEncoder       passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtTokenProvider      jwtTokenProvider;
 
     // ── Register ──────────────────────────────────────────────────────────────
 
@@ -51,11 +51,11 @@ public class AuthServiceImpl implements AuthService {
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(Role.ROLE_USER)
                 .enabled(true)
-                .emailVerified(true) // auto-verify until email feature is fully wired
+                .emailVerified(true)
                 .build();
 
         userRepository.save(user);
-        log.info("Registered new user with email: {}", user.getEmail());
+        log.info("Registered new user id={} email={}", user.getId(), user.getEmail());
 
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
@@ -83,17 +83,15 @@ public class AuthServiceImpl implements AuthService {
         String token = jwtTokenProvider.generateToken(authentication);
 
         User user = userRepository.findByEmail(request.getEmail()).orElseThrow();
-        log.info("User logged in: {}", user.getEmail());
+        log.info("User logged in: id={} email={}", user.getId(), user.getEmail());
 
         return buildResponse(user, token);
     }
 
-    // ── Email Verification (stub — wired in Feature 3 upgrade) ────────────────
+    // ── Email Verification (stub) ─────────────────────────────────────────────
 
     @Override
     public MessageResponse verifyEmail(VerifyEmailRequest request) {
-        // Full implementation added when EmailVerificationToken entity and
-        // EmailVerificationTokenRepository are present (Feature 3 upgrade).
         return MessageResponse.of("Email verification is not yet configured on this server.");
     }
 
@@ -103,12 +101,10 @@ public class AuthServiceImpl implements AuthService {
                 "If an account exists for this email, a new verification link has been sent.");
     }
 
-    // ── Forgot Password / OTP Reset (stub — wired in Feature 4/5 upgrade) ─────
+    // ── Forgot / Reset Password (stub) ────────────────────────────────────────
 
     @Override
     public MessageResponse forgotPassword(ForgotPasswordRequest request) {
-        // Full implementation added when PasswordResetOtp entity and
-        // PasswordResetOtpRepository are present (Feature 4/5 upgrade).
         return MessageResponse.of(
                 "If an account exists for this email, a password reset code has been sent.");
     }
@@ -122,6 +118,7 @@ public class AuthServiceImpl implements AuthService {
 
     private AuthResponse buildResponse(User user, String token) {
         return AuthResponse.builder()
+                .id(user.getId())           // FIX: was missing — frontend user.id was always undefined
                 .token(token)
                 .tokenType("Bearer")
                 .email(user.getEmail())

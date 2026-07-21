@@ -26,9 +26,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SkillServiceImpl implements SkillService {
 
-    private final SkillRepository  skillRepository;
-    private final UserRepository   userRepository;
-    private final FileUploadService fileUploadService;   // injected — same bean used by UserServiceImpl
+    private final SkillRepository   skillRepository;
+    private final UserRepository    userRepository;
+    private final FileUploadService fileUploadService;
 
     private static final String SKILL_FOLDER = "skills";
 
@@ -38,18 +38,14 @@ public class SkillServiceImpl implements SkillService {
     @Transactional
     public SkillResponse addSkill(SkillRequest request, UserPrincipal currentUser) {
 
-        log.info("User id={} is adding skill '{}'",
-                currentUser.getId(),
-                request.getName());
+        log.info("User id={} is adding skill '{}'", currentUser.getId(), request.getName());
 
         if (skillRepository.existsByUserIdAndNameIgnoreCaseAndSkillType(
                 currentUser.getId(),
                 request.getName(),
                 request.getSkillType())) {
-
             throw new DuplicateResourceException(
-                    "You already have a skill named '" + request.getName() + "'."
-            );
+                    "You already have a skill named '" + request.getName() + "'.");
         }
 
         User user = loadUser(currentUser.getId());
@@ -59,10 +55,13 @@ public class SkillServiceImpl implements SkillService {
                 .level(request.getLevel())
                 .experienceInYears(request.getExperienceInYears())
                 .skillType(request.getSkillType())
+                .category(request.getCategory())      // FIX: was missing — category always saved as null
+                .description(request.getDescription())// FIX: was missing — description always saved as null
                 .user(user)
                 .build();
 
         Skill saved = skillRepository.save(skill);
+        log.info("Skill id={} '{}' created for user id={}", saved.getId(), saved.getName(), currentUser.getId());
 
         return SkillResponse.fromEntity(saved);
     }
@@ -87,30 +86,27 @@ public class SkillServiceImpl implements SkillService {
     @Transactional
     public SkillResponse updateSkill(Long skillId, SkillRequest request, UserPrincipal currentUser) {
 
-        log.info("User id={} is updating skill id={}",
-                currentUser.getId(),
-                skillId);
+        log.info("User id={} is updating skill id={}", currentUser.getId(), skillId);
 
         Skill skill = skillRepository.findByIdAndUserId(skillId, currentUser.getId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Skill not found with id: " + skillId
-                ));
+                        "Skill not found with id: " + skillId));
 
         if (skillRepository.existsByUserIdAndNameIgnoreCaseAndSkillTypeAndIdNot(
                 currentUser.getId(),
                 request.getName(),
                 request.getSkillType(),
                 skillId)) {
-
             throw new DuplicateResourceException(
-                    "You already have another skill named '" + request.getName() + "'."
-            );
+                    "You already have another skill named '" + request.getName() + "'.");
         }
 
         skill.setName(request.getName().trim());
         skill.setLevel(request.getLevel());
         skill.setExperienceInYears(request.getExperienceInYears());
         skill.setSkillType(request.getSkillType());
+        skill.setCategory(request.getCategory());      // FIX: was missing
+        skill.setDescription(request.getDescription()); // FIX: was missing
 
         Skill updated = skillRepository.save(skill);
 
@@ -127,13 +123,9 @@ public class SkillServiceImpl implements SkillService {
         Skill skill = skillRepository
                 .findByIdAndUserId(skillId, currentUser.getId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Skill not found with id: " + skillId +
-                                " or you do not have permission to delete it."
-                ));
+                        "Skill not found with id: " + skillId
+                                + " or you do not have permission to delete it."));
 
-        // Clean up Cloudinary asset before deleting the DB row.
-        // If we delete the row first and then the Cloudinary call fails,
-        // we'd have an orphaned cloud asset with no way to track it.
         if (StringUtils.hasText(skill.getImagePublicId())) {
             log.info("Deleting Cloudinary skill image publicId={} for skill id={}",
                     skill.getImagePublicId(), skillId);
@@ -151,30 +143,23 @@ public class SkillServiceImpl implements SkillService {
     public ImageUploadResponse uploadSkillImage(Long skillId, MultipartFile file,
                                                 UserPrincipal currentUser) {
 
-        log.info("Skill image upload requested: skillId={} by user id={}",
-                skillId, currentUser.getId());
+        log.info("Skill image upload requested: skillId={} by user id={}", skillId, currentUser.getId());
 
-        // findByIdAndUserId enforces ownership in a single query —
-        // same pattern used by updateSkill and deleteSkill
         Skill skill = skillRepository
                 .findByIdAndUserId(skillId, currentUser.getId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Skill not found with id: " + skillId +
-                                " or you do not have permission to modify it."
-                ));
+                        "Skill not found with id: " + skillId
+                                + " or you do not have permission to modify it."));
 
-        // Delete old image from Cloudinary before uploading the new one.
-        // Prevents accumulating orphaned assets in cloud storage.
         if (StringUtils.hasText(skill.getImagePublicId())) {
             log.info("Replacing existing skill image publicId={} for skill id={}",
                     skill.getImagePublicId(), skillId);
             fileUploadService.deleteImage(skill.getImagePublicId());
         }
 
-        // Upload returns [secureUrl, publicId]
-        String[] result   = fileUploadService.uploadImage(file, SKILL_FOLDER);
-        String imageUrl   = result[0];
-        String publicId   = result[1];
+        String[] result = fileUploadService.uploadImage(file, SKILL_FOLDER);
+        String imageUrl = result[0];
+        String publicId = result[1];
 
         skill.setImageUrl(imageUrl);
         skill.setImagePublicId(publicId);
@@ -193,8 +178,6 @@ public class SkillServiceImpl implements SkillService {
 
     private User loadUser(Long userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "User not found with id: " + userId
-                ));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
     }
 }
