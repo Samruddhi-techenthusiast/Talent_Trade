@@ -168,6 +168,9 @@ export default function Trades() {
                       onComplete={(id) =>
                           doAction(tradesService.completeTrade, id, "Trade marked as completed.")
                       }
+                      onCancel={(id) =>
+                          doAction(tradesService.cancelTrade, id, "Trade request cancelled.")
+                      }
                   />
               ))}
             </div>

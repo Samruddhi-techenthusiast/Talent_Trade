@@ -8,6 +8,7 @@ import com.talenttrade.backend.exception.ResourceNotFoundException;
 import com.talenttrade.backend.exception.TradeNotFoundException;
 import com.talenttrade.backend.exception.UnauthorizedTradeActionException;
 import com.talenttrade.backend.model.entity.Skill;
+import com.talenttrade.backend.model.entity.SkillType;
 import com.talenttrade.backend.model.entity.TradeRequest;
 import com.talenttrade.backend.model.entity.TradeStatus;
 import com.talenttrade.backend.model.entity.User;
@@ -63,9 +64,19 @@ public class TradeServiceImpl implements TradeService {
             throw new InvalidTradeException("The offered skill must belong to you (the sender).");
         }
 
+        // Rule: offered skill must be something the sender actually teaches
+        if (offeredSkill.getSkillType() != SkillType.TEACH) {
+            throw new InvalidTradeException("The skill you offer must be one of your \"Teach\" skills.");
+        }
+
         // Rule: requested skill must belong to receiver
         if (!requestedSkill.getUser().getId().equals(receiver.getId())) {
             throw new InvalidTradeException("The requested skill must belong to the receiver.");
+        }
+
+        // Rule: requested skill must be something the receiver actually teaches
+        if (requestedSkill.getSkillType() != SkillType.TEACH) {
+            throw new InvalidTradeException("The requested skill must be one of the receiver's \"Teach\" skills.");
         }
 
         // Rule: no duplicate active (PENDING/ACCEPTED) trade between this sender/receiver pair
@@ -81,6 +92,7 @@ public class TradeServiceImpl implements TradeService {
                 .offeredSkill(offeredSkill)
                 .requestedSkill(requestedSkill)
                 .message(request.getMessage())
+                .preferredSchedule(request.getPreferredSchedule())
                 .status(TradeStatus.PENDING)
                 .build();
 

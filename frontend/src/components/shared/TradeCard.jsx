@@ -1,4 +1,4 @@
-import { FiClock, FiCheckCircle, FiXCircle, FiSlash } from "react-icons/fi";
+import { FiClock, FiCheckCircle, FiXCircle, FiSlash, FiCalendar } from "react-icons/fi";
 import { LuArrowLeftRight } from "react-icons/lu";
 import Avatar from "../ui/Avatar";
 import Badge from "../ui/Badge";
@@ -19,6 +19,7 @@ export default function TradeCard({
                                     onAccept,
                                     onReject,
                                     onComplete,
+                                    onCancel,
                                     loading,
                                   }) {
   const {
@@ -31,6 +32,7 @@ export default function TradeCard({
     requestedSkill,
     status,
     message,
+    preferredSchedule,
     createdAt,
   } = trade;
 
@@ -90,6 +92,14 @@ export default function TradeCard({
             </p>
         )}
 
+        {/* Optional preferred schedule */}
+        {preferredSchedule && (
+            <p className="flex items-center gap-1.5 text-xs text-slate-500">
+              <FiCalendar className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" />
+              {preferredSchedule}
+            </p>
+        )}
+
         {/* Actions — only shown when relevant */}
         {status === "PENDING" && isReceiver && (
             <div className="flex gap-2">
@@ -112,6 +122,18 @@ export default function TradeCard({
                 Decline
               </Button>
             </div>
+        )}
+
+        {status === "PENDING" && isSender && (
+            <Button
+                variant="secondary"
+                size="sm"
+                fullWidth
+                loading={loading}
+                onClick={() => onCancel(tradeId)}
+            >
+              Cancel Request
+            </Button>
         )}
 
         {status === "ACCEPTED" && (isSender || isReceiver) && (

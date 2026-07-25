@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { FiUsers, FiArrowRight } from "react-icons/fi";
 import AppLayout from "../components/shared/AppLayout";
 import UserCard from "../components/shared/UserCard";
-import Modal from "../components/ui/Modal";
-import Button from "../components/ui/Button";
 import { PageLoader, Skeleton } from "../components/ui/Loader";
-import { matchesService, tradesService, skillsService } from "../services/apiService";
+import { matchesService } from "../services/apiService";
 import { toast } from "react-toastify";
 
 // ── Skeleton grid ─────────────────────────────────────────────────────────────
@@ -31,23 +30,15 @@ function MatchesSkeleton() {
 
 // ── Main page ──────────────────────────────────────────────────────────────────
 export default function Matches() {
+  const navigate = useNavigate();
   const [matches, setMatches]     = useState([]);
   const [loading, setLoading]     = useState(true);
-  const [mySkills, setMySkills]   = useState([]);
-  const [modal, setModal]         = useState(false);
-  const [selected, setSelected]   = useState(null);
-  const [sending, setSending]     = useState(false);
-  const [form, setForm]           = useState({ offeredSkillId: "", message: "" });
 
   useEffect(() => {
     async function load() {
       try {
-        const [m, s] = await Promise.all([
-          matchesService.getRecommendations(),
-          skillsService.getMySkills(),
-        ]);
+        const m = await matchesService.getRecommendations();
         setMatches(m);
-        setMySkills(s.filter((sk) => sk.skillType === "TEACH"));
       } catch {
         toast.error("Failed to load matches.");
       } finally {
@@ -57,32 +48,11 @@ export default function Matches() {
     load();
   }, []);
 
-  function openModal(user) {
-    setSelected(user);
-    setForm({ offeredSkillId: "", message: "" });
-    setModal(true);
-  }
-
-  async function handleSend() {
-    if (!form.offeredSkillId) {
-      toast.error("Please select a skill to offer.");
-      return;
-    }
-    setSending(true);
-    try {
-      await tradesService.sendTrade({
-        receiverId: selected.userId,
-        offeredSkillId: Number(form.offeredSkillId),
-        requestedSkillId: Number(form.offeredSkillId),
-        message: form.message,
-      });
-      toast.success("Trade request sent.");
-      setModal(false);
-    } catch (e) {
-      toast.error(e.response?.data?.message || "Failed to send request.");
-    } finally {
-      setSending(false);
-    }
+  // Trade requests are created from the user's profile page, where both
+  // the sender's "Teach" skills and the receiver's "Teach" skills (with
+  // their ids) are available to build a valid request.
+  function goToProfile(user) {
+    navigate(`/profile/${user.userId}`);
   }
 
   return (
@@ -119,66 +89,10 @@ export default function Matches() {
         ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {matches.map((m) => (
-                  <UserCard key={m.userId} user={m} onSendTrade={openModal} />
+                  <UserCard key={m.userId} user={m} onSendTrade={goToProfile} />
               ))}
             </div>
         )}
-
-        {/* Send trade modal */}
-        <Modal
-            isOpen={modal}
-            onClose={() => setModal(false)}
-            title={`Send Trade Request to ${selected?.userName}`}
-        >
-          <div className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Skill I'll offer <span className="text-red-500">*</span>
-              </label>
-              <select
-                  value={form.offeredSkillId}
-                  onChange={(e) => setForm((f) => ({ ...f, offeredSkillId: e.target.value }))}
-                  className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-                bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
-              >
-                <option value="">Select one of your teach skills</option>
-                {mySkills.map((s) => (
-                    <option key={s.id} value={s.id}>{s.name}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Message <span className="text-slate-400">(optional)</span>
-              </label>
-              <textarea
-                  value={form.message}
-                  onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
-                  rows={3}
-                  placeholder="Introduce yourself and explain what you'd like to trade…"
-                  className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-                resize-none focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
-              />
-            </div>
-
-            {selected?.matchedTeachSkills?.length > 0 && (
-                <div className="rounded-lg bg-slate-50 border border-border px-4 py-3 text-sm">
-                  <p className="font-medium text-slate-700 mb-1">They can teach you:</p>
-                  <p className="text-slate-500">{selected.matchedTeachSkills.join(", ")}</p>
-                </div>
-            )}
-
-            <div className="flex gap-3 pt-1">
-              <Button variant="secondary" fullWidth onClick={() => setModal(false)}>
-                Cancel
-              </Button>
-              <Button variant="primary" fullWidth loading={sending} onClick={handleSend}>
-                Send Request
-              </Button>
-            </div>
-          </div>
-        </Modal>
       </AppLayout>
   );
 }

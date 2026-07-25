@@ -19,7 +19,7 @@ import Ratings       from "./pages/Ratings";
 import Notifications from "./pages/Notifications";
 import Search        from "./pages/Search";
 import Meetings      from "./pages/Meetings";
-import Marketplace   from "./pages/Marketplace";   // NEW
+import Marketplace   from "./pages/MarketPlace";   // NEW
 
 function Protected({ children }) {
   return <ProtectedRoute>{children}</ProtectedRoute>;

@@ -19,6 +19,9 @@ public class CreateTradeRequestDTO {
     @Size(max = 1000, message = "Message must not exceed 1000 characters")
     private String message;
 
+    @Size(max = 200, message = "Preferred schedule must not exceed 200 characters")
+    private String preferredSchedule;
+
     // NOTE: senderId is intentionally absent.
     // The sender is always resolved from the authenticated JWT principal
     // in the controller — never trusted from client input.

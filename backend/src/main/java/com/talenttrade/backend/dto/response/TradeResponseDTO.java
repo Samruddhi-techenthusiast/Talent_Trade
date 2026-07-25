@@ -33,6 +33,8 @@ public class TradeResponseDTO {
 
     private String message;
 
+    private String preferredSchedule;
+
     private TradeStatus status;
 
     private LocalDateTime createdAt;
@@ -54,6 +56,7 @@ public class TradeResponseDTO {
                 .requestedSkillId(trade.getRequestedSkill().getId())
                 .requestedSkill(trade.getRequestedSkill().getName())
                 .message(trade.getMessage())
+                .preferredSchedule(trade.getPreferredSchedule())
                 .status(trade.getStatus())
                 .createdAt(trade.getCreatedAt())
                 .updatedAt(trade.getUpdatedAt())

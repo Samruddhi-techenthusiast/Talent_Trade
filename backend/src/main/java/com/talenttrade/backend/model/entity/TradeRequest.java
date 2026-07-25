@@ -61,6 +61,15 @@ public class TradeRequest {
     @Column(length = 1000)
     private String message;
 
+    /**
+     * Optional free-form scheduling preference supplied by the sender,
+     * e.g. "Weekday evenings 7-9 PM IST" or "Saturday mornings".
+     * Purely informational — actual scheduling happens later via the
+     * Meeting entity once the trade is ACCEPTED.
+     */
+    @Column(name = "preferred_schedule", length = 200)
+    private String preferredSchedule;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @Builder.Default
