@@ -10,23 +10,24 @@ import {
   FiBell,
   FiSearch,
   FiCalendar,
+  FiShoppingBag,   // NEW — Marketplace icon
   FiMenu,
   FiLogOut,
-  FiSettings,
 } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
 import Avatar from "../ui/Avatar";
 
 const NAV = [
-  { to: "/dashboard",     label: "Dashboard",     Icon: FiGrid       },
-  { to: "/profile",       label: "Profile",        Icon: FiUser       },
-  { to: "/skills",        label: "Skills",          Icon: FiZap        },
-  { to: "/matches",       label: "Matches",         Icon: FiUsers      },
-  { to: "/trades",        label: "Trades",          Icon: FiRefreshCw  },
-  { to: "/meetings",      label: "Meetings",        Icon: FiCalendar   },
-  { to: "/ratings",       label: "Ratings",         Icon: FiStar       },
-  { to: "/notifications", label: "Notifications",   Icon: FiBell       },
-  { to: "/search",        label: "Search",          Icon: FiSearch     },
+  { to: "/dashboard",   label: "Dashboard",    Icon: FiGrid        },
+  { to: "/profile",     label: "Profile",       Icon: FiUser        },
+  { to: "/marketplace", label: "Marketplace",   Icon: FiShoppingBag }, // NEW
+  { to: "/skills",      label: "My Skills",     Icon: FiZap         },
+  { to: "/matches",     label: "Matches",        Icon: FiUsers       },
+  { to: "/trades",      label: "Trades",         Icon: FiRefreshCw   },
+  { to: "/meetings",    label: "Meetings",       Icon: FiCalendar    },
+  { to: "/ratings",     label: "Ratings",        Icon: FiStar        },
+  { to: "/notifications",label: "Notifications", Icon: FiBell        },
+  { to: "/search",      label: "Search",         Icon: FiSearch      },
 ];
 
 export default function AppLayout({ children }) {
@@ -48,7 +49,7 @@ export default function AppLayout({ children }) {
             />
         )}
 
-        {/* ── SIDEBAR ────────────────────────────────────────────────────────── */}
+        {/* ── SIDEBAR ──────────────────────────────────────────────────────── */}
         <aside
             className={`fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-border
           bg-white transition-transform duration-200
@@ -109,7 +110,7 @@ export default function AppLayout({ children }) {
           </div>
         </aside>
 
-        {/* ── MAIN AREA ──────────────────────────────────────────────────────── */}
+        {/* ── MAIN AREA ────────────────────────────────────────────────────── */}
         <div className="flex flex-1 flex-col lg:pl-60">
 
           {/* Top navbar */}
@@ -124,16 +125,16 @@ export default function AppLayout({ children }) {
               <FiMenu className="h-5 w-5" />
             </button>
 
-            {/* Global search (read-only trigger) */}
+            {/* Marketplace search shortcut */}
             <div className="relative hidden sm:block w-64">
               <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                 <FiSearch className="h-4 w-4 text-slate-400" />
               </div>
               <input
                   type="search"
-                  placeholder="Search skills, people…"
+                  placeholder="Search the marketplace…"
                   readOnly
-                  onFocus={() => navigate("/search")}
+                  onFocus={() => navigate("/marketplace")}
                   className="w-full cursor-pointer rounded-lg border border-border bg-slate-50
                 py-2 pl-9 pr-4 text-sm text-slate-700 placeholder:text-slate-400
                 focus:outline-none hover:border-slate-300 transition-colors"
@@ -182,6 +183,14 @@ export default function AppLayout({ children }) {
                             View Profile
                           </button>
                           <button
+                              onClick={() => { setProfileOpen(false); navigate("/marketplace"); }}
+                              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2
+                          text-left text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                          >
+                            <FiShoppingBag className="h-4 w-4 text-slate-400" />
+                            Marketplace
+                          </button>
+                          <button
                               onClick={() => { setProfileOpen(false); navigate("/meetings"); }}
                               className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2
                           text-left text-sm text-slate-700 hover:bg-slate-50 transition-colors"
@@ -208,7 +217,7 @@ export default function AppLayout({ children }) {
 
           {/* Page content */}
           <main className="flex-1 overflow-y-auto p-4 lg:p-6">
-            <div className="mx-auto max-w-4xl">{children}</div>
+            <div className="mx-auto max-w-5xl">{children}</div>
           </main>
         </div>
       </div>

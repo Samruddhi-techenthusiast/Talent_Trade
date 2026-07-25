@@ -1,5 +1,6 @@
 package com.talenttrade.backend.dto.request;
 
+import com.talenttrade.backend.model.entity.PreferredMode;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -36,4 +37,18 @@ public class UpdateProfileRequest {
             message = "GitHub URL must be a valid GitHub profile URL"
     )
     private String githubUrl;
+
+    /**
+     * Free-form availability description.
+     * Example: "Weekday evenings 7–10 PM IST", "Weekends only"
+     * Shown on marketplace cards and public profiles.
+     */
+    @Size(max = 200, message = "Availability must not exceed 200 characters")
+    private String availability;
+
+    /**
+     * Preferred teaching/learning mode: ONLINE | OFFLINE | BOTH.
+     * Used as a marketplace filter. Null means the user hasn't set it yet.
+     */
+    private PreferredMode preferredMode;
 }

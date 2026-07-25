@@ -3,41 +3,46 @@ package com.talenttrade.backend.service;
 import com.talenttrade.backend.dto.response.PagedResponse;
 import com.talenttrade.backend.dto.response.SkillSearchResponseDTO;
 import com.talenttrade.backend.dto.response.UserSearchResponseDTO;
+import com.talenttrade.backend.model.entity.PreferredMode;
 import com.talenttrade.backend.model.entity.SkillLevel;
 
 public interface SearchService {
 
     /**
-     * Searches skills with optional keyword/category/proficiencyLevel filters,
-     * combinable freely (all are AND-ed together when present).
+     * Marketplace skill search. All parameters are optional and combinable.
      *
-     * @param keyword           matches skill name OR description, case-insensitive; null = no filter
-     * @param category          exact match, case-insensitive; null = no filter
-     * @param proficiencyLevel  exact match; null = no filter
+     * @param keyword           matches skill name OR description, case-insensitive
+     * @param category          exact match, case-insensitive
+     * @param proficiencyLevel  exact enum match (BEGINNER / INTERMEDIATE / ADVANCED)
+     * @param minExperience     inclusive lower bound on experienceInYears (NEW)
+     * @param preferredMode     filters on owner.preferredMode — ONLINE/OFFLINE/BOTH (NEW)
      * @param page              zero-based page index
-     * @param size              page size (server-capped — see SearchController)
-     * @param sortBy            one of: "createdAt", "name" — validated against an allow-list
+     * @param size              page size (server-capped at 50)
+     * @param sortBy            "createdAt" | "name" | "experienceInYears"
      * @throws com.talenttrade.backend.exception.InvalidSearchParameterException
-     *         if sortBy is not a supported field
+     *         if sortBy is not in the allowed set
      */
-    PagedResponse<SkillSearchResponseDTO> searchSkills(String keyword, String category,
-                                                       SkillLevel proficiencyLevel,
-                                                       int page, int size, String sortBy);
+    PagedResponse<SkillSearchResponseDTO> searchSkills(
+            String        keyword,
+            String        category,
+            SkillLevel    proficiencyLevel,
+            Integer       minExperience,
+            PreferredMode preferredMode,
+            int page, int size, String sortBy);
 
     /**
-     * Searches users with optional keyword/location/minRating filters,
-     * combinable freely (all are AND-ed together when present).
+     * User search. All parameters are optional and combinable.
      *
-     * @param keyword    matches fullName, case-insensitive; null = no filter
-     * @param location   exact match, case-insensitive; null = no filter
-     * @param minRating  inclusive lower bound on average rating (0.0–5.0); null = no filter
+     * @param keyword    matches fullName, case-insensitive
+     * @param location   exact match, case-insensitive
+     * @param minRating  inclusive lower bound on average rating (0.0–5.0)
      * @param page       zero-based page index
-     * @param size       page size (server-capped)
-     * @param sortBy     one of: "averageRating", "fullName" — validated against an allow-list
+     * @param size       page size (server-capped at 50)
+     * @param sortBy     "fullName" | "averageRating"
      * @throws com.talenttrade.backend.exception.InvalidSearchParameterException
-     *         if sortBy is not a supported field, or minRating is outside 0.0–5.0
+     *         if sortBy is invalid or minRating is outside 0.0–5.0
      */
-    PagedResponse<UserSearchResponseDTO> searchUsers(String keyword, String location,
-                                                     Double minRating,
-                                                     int page, int size, String sortBy);
+    PagedResponse<UserSearchResponseDTO> searchUsers(
+            String keyword, String location, Double minRating,
+            int page, int size, String sortBy);
 }

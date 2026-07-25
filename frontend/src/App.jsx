@@ -19,6 +19,7 @@ import Ratings       from "./pages/Ratings";
 import Notifications from "./pages/Notifications";
 import Search        from "./pages/Search";
 import Meetings      from "./pages/Meetings";
+import Marketplace   from "./pages/Marketplace";   // NEW
 
 function Protected({ children }) {
   return <ProtectedRoute>{children}</ProtectedRoute>;
@@ -40,6 +41,7 @@ export default function App() {
             {/* ── Protected ───────────────────────────────────────────────── */}
             <Route path="/dashboard"     element={<Protected><Dashboard /></Protected>} />
             <Route path="/profile"       element={<Protected><Profile /></Protected>} />
+            <Route path="/profile/:id"   element={<Protected><Profile /></Protected>} />
             <Route path="/skills"        element={<Protected><Skills /></Protected>} />
             <Route path="/matches"       element={<Protected><Matches /></Protected>} />
             <Route path="/trades"        element={<Protected><Trades /></Protected>} />
@@ -47,6 +49,7 @@ export default function App() {
             <Route path="/notifications" element={<Protected><Notifications /></Protected>} />
             <Route path="/search"        element={<Protected><Search /></Protected>} />
             <Route path="/meetings"      element={<Protected><Meetings /></Protected>} />
+            <Route path="/marketplace"   element={<Protected><Marketplace /></Protected>} />   {/* NEW */}
 
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>

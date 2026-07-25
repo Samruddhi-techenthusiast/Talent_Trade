@@ -12,7 +12,21 @@ import java.time.LocalDateTime;
         name = "users",
         uniqueConstraints = { @UniqueConstraint(columnNames = "email") },
         indexes = {
-                @Index(name = "idx_user_email", columnList = "email")
+                @Index(name = "idx_user_email",    columnList = "email"),
+                /*
+                 * NEW: location is used as a WHERE-clause filter in the marketplace
+                 * query (UserSpecification.withFilters).  Without an index every
+                 * location search requires a full-table scan; with the index MySQL
+                 * can use a ref scan regardless of table size.
+                 */
+                @Index(name = "idx_user_location", columnList = "location"),
+                /*
+                 * NEW: preferred_mode is used as a filter in SkillSpecification
+                 * when the caller passes preferredMode.  Low-cardinality columns
+                 * (3 possible values) benefit from an index when combined with
+                 * other high-selectivity predicates in a compound query.
+                 */
+                @Index(name = "idx_user_preferred_mode", columnList = "preferred_mode")
         }
 )
 @Getter
@@ -43,13 +57,6 @@ public class User {
     @Builder.Default
     private boolean enabled = true;
 
-    /**
-     * Whether the user has verified their email address.
-     * Set to false on registration, true after clicking the verification link.
-     *
-     * For local development without SMTP configured, run:
-     *   UPDATE users SET email_verified = true WHERE email = 'your@email.com';
-     */
     @Column(nullable = false)
     @Builder.Default
     private boolean emailVerified = false;
@@ -73,6 +80,23 @@ public class User {
 
     @Column(length = 300)
     private String githubUrl;
+
+    /**
+     * NEW: A short human-readable description of when the user is available.
+     * Examples: "Weekday evenings 7-10 PM IST", "Weekends only"
+     * Free-form text — no normalization needed for a portfolio project.
+     */
+    @Column(length = 200)
+    private String availability;
+
+    /**
+     * NEW: Whether the user prefers online, offline, or either mode.
+     * Used as a marketplace filter and shown on skill result cards.
+     * Hibernate adds the column automatically via ddl-auto=update.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "preferred_mode", length = 10)
+    private PreferredMode preferredMode;
 
     // ── Audit fields ──────────────────────────────────────────────────────────
 

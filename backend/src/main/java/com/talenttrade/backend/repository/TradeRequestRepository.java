@@ -12,25 +12,12 @@ import java.util.List;
 @Repository
 public interface TradeRequestRepository extends JpaRepository<TradeRequest, Long> {
 
-    /**
-     * All trades sent by a given user (used by GET /api/trades/sent).
-     */
     List<TradeRequest> findBySenderIdOrderByCreatedAtDesc(Long senderId);
 
-    /**
-     * All trades received by a given user (used by GET /api/trades/received).
-     */
     List<TradeRequest> findByReceiverIdOrderByCreatedAtDesc(Long receiverId);
 
-    /**
-     * All trades with a given status — useful for admin views / reporting.
-     */
     List<TradeRequest> findByStatus(TradeStatus status);
 
-    /**
-     * All trades where the user is either the sender OR the receiver.
-     * Used by GET /api/trades/my.
-     */
     @Query("""
             SELECT t FROM TradeRequest t
             WHERE t.sender.id = :userId OR t.receiver.id = :userId
@@ -38,11 +25,6 @@ public interface TradeRequestRepository extends JpaRepository<TradeRequest, Long
             """)
     List<TradeRequest> findBySenderIdOrReceiverId(@Param("userId") Long userId);
 
-    /**
-     * Duplicate-prevention check: does an active (PENDING or ACCEPTED) trade
-     * already exist between this exact sender and receiver pair?
-     * Called before creating a new trade request.
-     */
     @Query("""
             SELECT COUNT(t) > 0 FROM TradeRequest t
             WHERE t.sender.id = :senderId
@@ -53,9 +35,19 @@ public interface TradeRequestRepository extends JpaRepository<TradeRequest, Long
                                      @Param("receiverId") Long receiverId,
                                      @Param("activeStatuses") List<TradeStatus> activeStatuses);
 
-    /**
-     * Exact match variant requested in spec — checks for an existing trade
-     * between a sender/receiver pair with one specific status.
-     */
     boolean existsBySenderIdAndReceiverIdAndStatus(Long senderId, Long receiverId, TradeStatus status);
+
+    /**
+     * NEW: Counts completed trades for a user (as either sender or receiver).
+     * Displayed on the public profile as social proof — "12 completed trades".
+     *
+     * Uses a single COUNT query rather than loading all trades into memory,
+     * which is the correct approach for a value that's only used for display.
+     */
+    @Query("""
+            SELECT COUNT(t) FROM TradeRequest t
+            WHERE (t.sender.id = :userId OR t.receiver.id = :userId)
+              AND t.status = 'COMPLETED'
+            """)
+    long countCompletedTradesByUserId(@Param("userId") Long userId);
 }
