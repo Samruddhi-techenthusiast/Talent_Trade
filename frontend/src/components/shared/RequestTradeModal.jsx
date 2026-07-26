@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { LuArrowLeftRight } from "react-icons/lu"cd;
+import { LuArrowLeftRight } from "react-icons/lu";
 import Modal from "../ui/Modal";
 import Select from "../ui/Select";
 import Button from "../ui/Button";

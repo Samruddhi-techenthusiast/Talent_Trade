@@ -7,6 +7,7 @@ import {
   FiUsers,
   FiBell,
   FiCheck,
+  FiMessageCircle,
 } from "react-icons/fi";
 import AppLayout from "../components/shared/AppLayout";
 import Card from "../components/ui/Card";
@@ -15,7 +16,7 @@ import { PageLoader } from "../components/ui/Loader";
 import { notificationsService } from "../services/apiService";
 import { toast } from "react-toastify";
 
-// ── Notification type → icon + colour ────────────────────────────────────────
+// ── Notification type → icon + colour ─────────────────────────────────────────
 const TYPE_CONFIG = {
   TRADE_REQUEST:   { Icon: LuArrowLeftRight, bg: "bg-blue-50",   text: "text-blue-600"   },
   TRADE_ACCEPTED:  { Icon: FiCheckCircle,    bg: "bg-green-50",  text: "text-green-600"  },
@@ -23,6 +24,8 @@ const TYPE_CONFIG = {
   TRADE_COMPLETED: { Icon: FiCheckCircle,    bg: "bg-brand-50",  text: "text-brand-600"  },
   NEW_MATCH_FOUND: { Icon: FiUsers,          bg: "bg-purple-50", text: "text-purple-600" },
   RATING_RECEIVED: { Icon: FiAward,          bg: "bg-amber-50",  text: "text-amber-600"  },
+  // NEW: chat message notification type added alongside NEW_MESSAGE backend enum
+  NEW_MESSAGE:     { Icon: FiMessageCircle,  bg: "bg-sky-50",    text: "text-sky-600"    },
 };
 
 const DEFAULT_CONFIG = { Icon: FiBell, bg: "bg-slate-100", text: "text-slate-500" };
@@ -38,18 +41,14 @@ function NotificationRow({ notification, onMarkRead, marking }) {
         ${isRead ? "border-border bg-white" : "border-brand-100 bg-brand-50"}`}
       >
         {/* Type icon */}
-        <div
-            className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg ${bg}`}
-        >
+        <div className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg ${bg}`}>
           <Icon className={`h-4 w-4 ${text}`} />
         </div>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <p
-              className={`text-sm font-semibold leading-snug
-            ${isRead ? "text-slate-700" : "text-slate-900"}`}
-          >
+          <p className={`text-sm font-semibold leading-snug
+          ${isRead ? "text-slate-700" : "text-slate-900"}`}>
             {title}
           </p>
           <p className="mt-0.5 text-sm text-slate-500 leading-relaxed">{message}</p>
@@ -151,12 +150,7 @@ export default function Notifications() {
             </p>
           </div>
           {unreadCount > 0 && (
-              <Button
-                  variant="secondary"
-                  size="sm"
-                  loading={markingAll}
-                  onClick={handleMarkAll}
-              >
+              <Button variant="secondary" size="sm" loading={markingAll} onClick={handleMarkAll}>
                 <FiCheck className="h-3.5 w-3.5" />
                 Mark all as read
               </Button>
@@ -167,7 +161,8 @@ export default function Notifications() {
         {loading ? (
             <PageLoader />
         ) : notifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-white py-16 px-6 text-center">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed
+          border-border bg-white py-16 px-6 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 mb-3">
                 <FiBell className="h-5 w-5 text-slate-400" />
               </div>
@@ -192,23 +187,13 @@ export default function Notifications() {
         {/* Pagination */}
         {data.totalPages > 1 && (
             <div className="mt-6 flex items-center justify-center gap-3">
-              <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={page === 0}
-                  onClick={() => setPage((p) => p - 1)}
-              >
+              <Button variant="secondary" size="sm"
+                      disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
                 Previous
               </Button>
-              <span className="text-sm text-slate-500">
-            {page + 1} / {data.totalPages}
-          </span>
-              <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={page >= data.totalPages - 1}
-                  onClick={() => setPage((p) => p + 1)}
-              >
+              <span className="text-sm text-slate-500">{page + 1} / {data.totalPages}</span>
+              <Button variant="secondary" size="sm"
+                      disabled={page >= data.totalPages - 1} onClick={() => setPage((p) => p + 1)}>
                 Next
               </Button>
             </div>
