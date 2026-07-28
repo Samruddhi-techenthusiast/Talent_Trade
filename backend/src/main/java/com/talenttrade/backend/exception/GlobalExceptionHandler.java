@@ -72,6 +72,22 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, "Duplicate Resource", ex.getMessage(), request);
     }
 
+    // ── Admin exceptions ───────────────────────────────────────────────────────
+
+    @ExceptionHandler(SkillInUseException.class)
+    public ResponseEntity<ApiErrorResponse> handleSkillInUse(
+            SkillInUseException ex, HttpServletRequest request) {
+        log.warn("Skill deletion blocked: {}", ex.getMessage());
+        return build(HttpStatus.CONFLICT, "Conflict", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(AdminActionNotAllowedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAdminActionNotAllowed(
+            AdminActionNotAllowedException ex, HttpServletRequest request) {
+        log.warn("Admin action blocked: {}", ex.getMessage());
+        return build(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage(), request);
+    }
+
     // ── Trade exceptions ──────────────────────────────────────────────────────
 
     @ExceptionHandler(TradeNotFoundException.class)
@@ -126,6 +142,15 @@ public class GlobalExceptionHandler {
         log.warn("Unauthorized access attempt: {}", ex.getMessage());
         return build(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage(), request);
     }
+
+    // ── Chat exceptions ────────────────────────────────────────────────────────
+
+   // @ExceptionHandler(ChatAccessDeniedException.class)
+   // public ResponseEntity<ApiErrorResponse> handleChatAccessDenied(
+   //         ChatAccessDeniedException ex, HttpServletRequest request) {
+     //   log.warn("Chat access denied: {}", ex.getMessage());
+   //     return build(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage(), request);
+   // }
 
     // ── Search exceptions (NEW) ───────────────────────────────────────────────
 

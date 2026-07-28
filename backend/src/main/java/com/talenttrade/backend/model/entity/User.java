@@ -57,6 +57,19 @@ public class User {
     @Builder.Default
     private boolean enabled = true;
 
+    /**
+     * Block audit trail — populated by AdminServiceImpl.blockUser, cleared
+     * by unblockUser. All nullable since most users are never blocked.
+     */
+    @Column(name = "blocked_reason", length = 500)
+    private String blockedReason;
+
+    @Column(name = "blocked_at")
+    private LocalDateTime blockedAt;
+
+    @Column(name = "blocked_by_admin_id")
+    private Long blockedByAdminId;
+
     @Column(nullable = false)
     @Builder.Default
     private boolean emailVerified = false;

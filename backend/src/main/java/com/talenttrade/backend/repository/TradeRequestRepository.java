@@ -3,6 +3,7 @@ package com.talenttrade.backend.repository;
 import com.talenttrade.backend.model.entity.TradeRequest;
 import com.talenttrade.backend.model.entity.TradeStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -10,7 +11,8 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface TradeRequestRepository extends JpaRepository<TradeRequest, Long> {
+public interface TradeRequestRepository extends JpaRepository<TradeRequest, Long>,
+        JpaSpecificationExecutor<TradeRequest> {
 
     List<TradeRequest> findBySenderIdOrderByCreatedAtDesc(Long senderId);
 
@@ -50,4 +52,19 @@ public interface TradeRequestRepository extends JpaRepository<TradeRequest, Long
               AND t.status = 'COMPLETED'
             """)
     long countCompletedTradesByUserId(@Param("userId") Long userId);
+
+    // ── NEW — used by the Admin module ──────────────────────────────────────
+
+    /**
+     * Guard used before allowing an admin to hard-delete a skill: a skill
+     * referenced by any trade (as offered or requested) cannot be removed
+     * without violating the FK constraint on trade_requests. AdminServiceImpl
+     * checks this first and returns a clear 409 instead of letting the
+     * DataIntegrityViolationException bubble up as an ugly 500.
+     */
+    boolean existsByOfferedSkillIdOrRequestedSkillId(Long offeredSkillId, Long requestedSkillId);
+
+    long countByStatus(TradeStatus status);
+
+    long countByCreatedAtAfter(java.time.LocalDateTime after);
 }

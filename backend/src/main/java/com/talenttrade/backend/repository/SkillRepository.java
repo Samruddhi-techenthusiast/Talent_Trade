@@ -96,4 +96,8 @@ public interface SkillRepository extends JpaRepository<Skill, Long>,
             GROUP BY s.user.id
             """)
     List<Object[]> countTeachSkillsByUserIds(@Param("userIds") List<Long> userIds);
+
+    // ── NEW — used by the Admin analytics endpoint ────────────────────────
+
+    long countBySkillType(SkillType skillType);
 }

@@ -40,4 +40,18 @@ public interface RatingRepository extends JpaRepository<Rating, Long> {
      * so the API can report "4.5 stars (12 reviews)" instead of a bare number.
      */
     long countByRatedUserId(Long userId);
+
+    // ── NEW — used by the Admin module ──────────────────────────────────────
+    // Note: findAll(Pageable) and count() are already inherited from
+    // JpaRepository — not redeclared here.
+
+    org.springframework.data.domain.Page<Rating> findByRatedUserId(Long ratedUserId, org.springframework.data.domain.Pageable pageable);
+
+    org.springframework.data.domain.Page<Rating> findByStarsBetween(int minStars, int maxStars, org.springframework.data.domain.Pageable pageable);
+
+    org.springframework.data.domain.Page<Rating> findByRatedUserIdAndStarsBetween(
+            Long ratedUserId, int minStars, int maxStars, org.springframework.data.domain.Pageable pageable);
+
+    @Query("SELECT AVG(r.stars) FROM Rating r")
+    Optional<Double> findPlatformAverageRating();
 }

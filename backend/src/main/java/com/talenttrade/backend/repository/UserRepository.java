@@ -53,4 +53,12 @@ public interface UserRepository extends JpaRepository<User, Long>,
             HAVING AVG(r.stars) >= :minRating
             """)
     List<Long> findUserIdsWithAverageRatingAtLeast(@Param("minRating") double minRating);
+
+    // ── NEW — used by the Admin analytics endpoint ────────────────────────
+
+    long countByEnabledTrue();
+
+    long countByEnabledFalse();
+
+    long countByCreatedAtAfter(java.time.LocalDateTime after);
 }
