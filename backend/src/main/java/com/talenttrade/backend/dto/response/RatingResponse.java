@@ -16,24 +16,48 @@ import java.time.LocalDateTime;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class RatingResponse {
 
-    private Long id;
+    private Long   id;
+    private Long   tradeId;
 
-    private Long tradeId;
-
-    private Long raterUserId;
+    private Long   raterUserId;
     private String raterUserName;
 
-    private Long ratedUserId;
+    private Long   ratedUserId;
     private String ratedUserName;
 
+    // ── Overall ───────────────────────────────────────────────────────────────
     private Integer stars;
-    private String comment;
+    private String  comment;
+
+    // ── Dimension ratings (NEW) ───────────────────────────────────────────────
+
+    /**
+     * NEW: Communication rating 1–5.
+     * Null means the rater did not fill in this dimension.
+     * @JsonInclude(NON_NULL) ensures null fields are omitted from JSON
+     * so existing API consumers are not broken.
+     */
+    private Integer communication;
+
+    /**
+     * NEW: Knowledge/skill quality rating 1–5.
+     * Null means the rater did not fill in this dimension.
+     */
+    private Integer knowledge;
+
+    /**
+     * NEW: Whether the rater would recommend this user.
+     * Null means the rater skipped this question.
+     */
+    private Boolean wouldRecommend;
 
     private LocalDateTime createdAt;
 
     /**
      * Converts a Rating entity to its response DTO.
-     * Keeps mapping logic centralized — entities never leave the service layer.
+     * All fields including the new dimension ratings are mapped here.
+     * Null entity fields produce null DTO fields — omitted from JSON
+     * by @JsonInclude(NON_NULL).
      */
     public static RatingResponse fromEntity(Rating rating) {
         return RatingResponse.builder()
@@ -45,6 +69,9 @@ public class RatingResponse {
                 .ratedUserName(rating.getRatedUser().getFullName())
                 .stars(rating.getStars())
                 .comment(rating.getComment())
+                .communication(rating.getCommunication())   // NEW
+                .knowledge(rating.getKnowledge())           // NEW
+                .wouldRecommend(rating.getWouldRecommend()) // NEW
                 .createdAt(rating.getCreatedAt())
                 .build();
     }

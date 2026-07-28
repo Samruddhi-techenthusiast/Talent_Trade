@@ -18,8 +18,11 @@ public interface RatingService {
      *  - the ratedUserId must be the OTHER participant, not the rater themselves
      *  - the rater cannot have already rated this trade (DB-level + app-level check)
      *  - stars must be between 1 and 5 (enforced via @Valid on the controller)
+     *  - communication and knowledge must be 1–5 if provided (optional)
+     *  - wouldRecommend is a boolean, optional
      *
-     * @param request     trade id, rated user id, stars, optional comment
+     * @param request     trade id, rated user id, stars, optional comment,
+     *                    optional communication, optional knowledge, optional wouldRecommend
      * @param currentUser resolved from JWT — always the rater, never from request body
      * @return            the created rating as a response DTO
      */
@@ -34,9 +37,20 @@ public interface RatingService {
 
     /**
      * Returns the average star rating and total rating count for a user.
-     * If the user has no ratings yet, averageRating is 0.0 and totalRatings is 0.
+     * averageRating is null when the user has no ratings yet.
      *
      * @param userId target user id
      */
     AverageRatingResponse getAverageRating(Long userId);
+
+    /**
+     * NEW: Returns whether the authenticated user has already rated a given trade.
+     * Used by the frontend Trades page to decide whether to show the Rate button
+     * or a "Already rated" indicator on each completed trade card.
+     *
+     * @param tradeId     the trade to check
+     * @param currentUser the authenticated user
+     * @return true if a rating already exists from this user for this trade
+     */
+    boolean hasUserRatedTrade(Long tradeId, UserPrincipal currentUser);
 }
