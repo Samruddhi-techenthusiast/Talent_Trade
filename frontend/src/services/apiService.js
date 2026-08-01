@@ -27,9 +27,17 @@ export const matchesService = {
 };
 
 export const ratingsService = {
-  getMyRatings: (userId) => axiosInstance.get(`/ratings/user/${userId}`).then(r => r.data),
-  getAvgRating: (userId) => axiosInstance.get(`/ratings/average/${userId}`).then(r => r.data),
-  giveRating:   (data)   => axiosInstance.post("/ratings", data).then(r => r.data),
+  getMyRatings: (userId) =>
+      axiosInstance.get(`/ratings/user/${userId}`).then(r => r.data),
+
+  getAvgRating: (userId) =>
+      axiosInstance.get(`/ratings/average/${userId}`).then(r => r.data),
+
+  giveRating: (data) =>
+      axiosInstance.post("/ratings", data).then(r => r.data),
+
+  hasRatedTrade: (tradeId) =>
+      axiosInstance.get(`/ratings/trade/${tradeId}/has-rated`).then(r => r.data),
 };
 
 export const notificationsService = {
@@ -50,57 +58,160 @@ export const searchService = {
   searchUsers:  (params) => axiosInstance.get("/search/users",  { params }).then(r => r.data),
 };
 
-/**
- * Meetings API service.
- * All endpoints require JWT authentication (handled by axiosInstance interceptor).
- * Meetings can only be created for trades with status ACCEPTED.
- */
 export const meetingsService = {
-  /**
-   * Schedule a new meeting for an accepted trade.
-   * @param {Object} data - { tradeRequestId, title, description, meetingDate,
-   *                          startTime, durationMinutes, topic }
-   */
   create: (data) =>
       axiosInstance.post("/meetings", data).then(r => r.data),
 
-  /**
-   * Get all upcoming (SCHEDULED / RESCHEDULED) meetings for the current user.
-   * Ordered by date and time ascending.
-   */
   getUpcoming: () =>
       axiosInstance.get("/meetings/upcoming").then(r => r.data),
 
-  /**
-   * Get all completed meetings (history) for the current user.
-   */
   getHistory: () =>
       axiosInstance.get("/meetings/history").then(r => r.data),
 
-  /**
-   * Get all meetings for a specific trade.
-   * Only trade participants can call this.
-   */
   getByTradeId: (tradeId) =>
       axiosInstance.get(`/meetings/trade/${tradeId}`).then(r => r.data),
 
-  /**
-   * Get a single meeting by its ID.
-   */
   getById: (id) =>
       axiosInstance.get(`/meetings/${id}`).then(r => r.data),
 
-  /**
-   * Reschedule a meeting to a new date/time.
-   * @param {number} id - meeting ID
-   * @param {Object} data - { meetingDate, startTime, durationMinutes, reason }
-   */
   reschedule: (id, data) =>
       axiosInstance.put(`/meetings/${id}/reschedule`, data).then(r => r.data),
 
-  /**
-   * Cancel a meeting. Cannot cancel COMPLETED meetings.
-   */
   cancel: (id) =>
       axiosInstance.put(`/meetings/${id}/cancel`).then(r => r.data),
+};
+
+/**
+ * Admin console API service.
+ *
+ * All methods call /api/admin/** which is protected server-side by:
+ *   1. SecurityConfig: .requestMatchers("/api/admin/**").hasRole("ADMIN")
+ *   2. @PreAuthorize("hasRole('ADMIN')") on every AdminController method
+ *
+ * Non-admin JWTs receive a 403 from the backend regardless of what the
+ * frontend sends. This service is the client-side convenience layer only.
+ *
+ * Method → endpoint mapping:
+ *
+ *   getAnalytics()                    GET  /api/admin/analytics
+ *   searchUsers(params)               GET  /api/admin/users
+ *   blockUser(id, reason)             PUT  /api/admin/users/{id}/block
+ *   unblockUser(id)                   PUT  /api/admin/users/{id}/unblock
+ *   searchSkills(params)              GET  /api/admin/skills
+ *   deleteSkill(id)                   DELETE /api/admin/skills/{id}
+ *   listReviews(params)               GET  /api/admin/reviews
+ *   deleteReview(id)                  DELETE /api/admin/reviews/{id}
+ *   monitorTrades(params)             GET  /api/admin/trades
+ */
+export const adminService = {
+
+  // ── Analytics ─────────────────────────────────────────────────────────────
+
+  /**
+   * Returns platform-wide metrics for the admin dashboard:
+   * totalUsers, activeUsers, blockedUsers, newUsersLast7Days, newUsersLast30Days,
+   * totalSkills, teachSkillsCount, learnSkillsCount,
+   * totalTrades, tradesByStatus (map), newTradesLast7Days,
+   * totalReviews, platformAverageRating.
+   */
+  getAnalytics: () =>
+      axiosInstance.get("/admin/analytics").then(r => r.data),
+
+  // ── Users ──────────────────────────────────────────────────────────────────
+
+  /**
+   * Searches/lists users with optional filters.
+   *
+   * @param {Object} params
+   *   keyword  {string}  - matches fullName OR email, case-insensitive
+   *   location {string}  - exact match, case-insensitive
+   *   enabled  {boolean} - true=active only, false=blocked only, omit=both
+   *   page     {number}  - 0-indexed
+   *   size     {number}  - capped at 50 server-side
+   *   sortBy   {string}  - "createdAt" (default, newest first) | "email"
+   */
+  searchUsers: (params) =>
+      axiosInstance.get("/admin/users", { params }).then(r => r.data),
+
+  /**
+   * Blocks a user account.
+   * The block takes effect immediately — the user's next API call is rejected
+   * even if they currently have an active session.
+   *
+   * Guards enforced server-side:
+   *   - Cannot block yourself
+   *   - Cannot block another ROLE_ADMIN account
+   *
+   * @param {number} userId  - ID of the user to block
+   * @param {string} reason  - optional reason string (max 500 chars)
+   */
+  blockUser: (userId, reason) =>
+      axiosInstance.put(`/admin/users/${userId}/block`, { reason }).then(r => r.data),
+
+  /**
+   * Unblocks a previously blocked user account.
+   * Clears blockedReason, blockedAt, blockedByAdminId.
+   */
+  unblockUser: (userId) =>
+      axiosInstance.put(`/admin/users/${userId}/unblock`).then(r => r.data),
+
+  // ── Skills ─────────────────────────────────────────────────────────────────
+
+  /**
+   * Lists ALL skills platform-wide (both TEACH and LEARN, all users).
+   * Unlike the public marketplace search which restricts to TEACH + enabled owners.
+   *
+   * @param {Object} params
+   *   keyword   {string}   - matches name OR description
+   *   category  {string}   - exact match
+   *   skillType {string}   - "TEACH" | "LEARN" | omit for both
+   *   userId    {number}   - restrict to one user's listings
+   *   page      {number}
+   *   size      {number}
+   */
+  searchSkills: (params) =>
+      axiosInstance.get("/admin/skills", { params }).then(r => r.data),
+
+  /**
+   * Hard-deletes a skill.
+   * Returns 409 Conflict if the skill is still referenced by any trade.
+   */
+  deleteSkill: (skillId) =>
+      axiosInstance.delete(`/admin/skills/${skillId}`),
+
+  // ── Reviews ────────────────────────────────────────────────────────────────
+
+  /**
+   * Lists reviews platform-wide for moderation.
+   *
+   * @param {Object} params
+   *   ratedUserId {number}  - filter by the user being rated
+   *   minStars    {number}  - 1-5 inclusive
+   *   maxStars    {number}  - 1-5 inclusive
+   *   page        {number}
+   *   size        {number}
+   */
+  listReviews: (params) =>
+      axiosInstance.get("/admin/reviews", { params }).then(r => r.data),
+
+  /**
+   * Hard-deletes an inappropriate or fake review.
+   * The rated user's average rating updates immediately (AVG is computed on demand).
+   */
+  deleteReview: (reviewId) =>
+      axiosInstance.delete(`/admin/reviews/${reviewId}`),
+
+  // ── Trades ─────────────────────────────────────────────────────────────────
+
+  /**
+   * Lists all trades platform-wide for monitoring.
+   *
+   * @param {Object} params
+   *   status  {string}  - PENDING | ACCEPTED | REJECTED | CANCELLED | COMPLETED
+   *   userId  {number}  - trades where this user is sender OR receiver
+   *   page    {number}
+   *   size    {number}
+   */
+  monitorTrades: (params) =>
+      axiosInstance.get("/admin/trades", { params }).then(r => r.data),
 };

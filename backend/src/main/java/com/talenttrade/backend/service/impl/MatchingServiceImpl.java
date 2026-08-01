@@ -73,7 +73,8 @@ public class MatchingServiceImpl implements MatchingService {
             List<Skill> candidateSkills = entry.getValue();
             User candidate = candidateSkills.get(0).getUser();
 
-            UserMatchResponseDTO match = computeMatch(me, candidate, candidateSkills, myTeachSkills, myLearnSkills);
+            UserMatchResponseDTO match = computeMatch(me, candidate, candidateSkills,
+                    myTeachSkills, myLearnSkills);
 
             if (match.getMatchingScore() > 0) {
                 results.add(match);
@@ -98,8 +99,13 @@ public class MatchingServiceImpl implements MatchingService {
     private UserMatchResponseDTO computeMatch(User me, User candidate, List<Skill> candidateSkills,
                                               Set<String> myTeachSkills, Set<String> myLearnSkills) {
 
-        List<String> matchedTeachSkills = intersectPreservingCase(candidateSkills, SkillType.TEACH, myLearnSkills);
-        List<String> matchedLearnSkills = intersectPreservingCase(candidateSkills, SkillType.LEARN, myTeachSkills);
+        // Skills the candidate TEACHES that I want to LEARN
+        List<String> matchedTeachSkills = intersectPreservingCase(
+                candidateSkills, SkillType.TEACH, myLearnSkills);
+
+        // Skills the candidate wants to LEARN that I can TEACH
+        List<String> matchedLearnSkills = intersectPreservingCase(
+                candidateSkills, SkillType.LEARN, myTeachSkills);
 
         int score = scoreSide(matchedTeachSkills.size()) + scoreSide(matchedLearnSkills.size());
 
@@ -113,6 +119,10 @@ public class MatchingServiceImpl implements MatchingService {
                 .matchingScore(score)
                 .matchedTeachSkills(matchedTeachSkills)
                 .matchedLearnSkills(matchedLearnSkills)
+                // NEW: populate display fields from the candidate entity
+                .location(candidate.getLocation())
+                .profileImageUrl(candidate.getProfileImageUrl())
+                .availability(candidate.getAvailability())
                 .build();
     }
 
@@ -129,10 +139,6 @@ public class MatchingServiceImpl implements MatchingService {
                 .map(Skill::getName)
                 .distinct()
                 .toList();
-    }
-
-    private List<Skill> filterByType(List<Skill> skills, SkillType type) {
-        return skills.stream().filter(s -> s.getSkillType() == type).toList();
     }
 
     private Set<String> toLowerNameSet(List<Skill> skills) {
