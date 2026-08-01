@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { FiSearch, FiTrash2 } from "react-icons/fi";
+import { Search, Trash2 } from "lucide-react";
 import AdminLayout from "../../components/shared/AdminLayout";
 import AdminTabs from "../../components/admin/AdminTabs";
 import Pager from "../../components/admin/Pager";
@@ -60,28 +60,28 @@ export default function AdminSkills() {
   return (
       <AdminLayout>
         <div className="mb-6">
-          <h1 className="text-2xl font-semibold text-slate-900">Admin Console</h1>
-          <p className="mt-1 text-sm text-slate-500">Search and remove fake or inappropriate skill listings.</p>
+          <h1 className="text-2xl font-semibold text-ink">Admin Console</h1>
+          <p className="mt-1 text-sm text-ink/50">Search and remove fake or inappropriate skill listings.</p>
         </div>
 
         <AdminTabs />
 
         <form onSubmit={handleSearchSubmit} className="mb-4 flex flex-wrap gap-2">
           <div className="relative flex-1 min-w-[220px]">
-            <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/35" />
             <input
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="Search by skill name or description…"
-                className="w-full rounded-lg border border-border bg-white py-2.5 pl-9 pr-3 text-sm
-              focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                className="w-full rounded-xl border border-border bg-white py-2.5 pl-9 pr-3 text-sm
+              focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
             />
           </div>
           <select
               value={skillType}
               onChange={(e) => { setSkillType(e.target.value); setPage(0); }}
-              className="rounded-lg border border-border bg-white px-3 py-2.5 text-sm
-              focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+              className="rounded-xl border border-border bg-white px-3 py-2.5 text-sm
+              focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
           >
             <option value="">All types</option>
             <option value="TEACH">Teach</option>
@@ -91,13 +91,13 @@ export default function AdminSkills() {
         </form>
 
         {loading ? <PageLoader /> : !data || data.content.length === 0 ? (
-            <Card className="py-16 text-center text-sm text-slate-400">No skills found.</Card>
+            <Card className="py-16 text-center text-sm text-ink/35">No skills found.</Card>
         ) : (
             <Card padding={false} className="overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                  <tr className="border-b border-border bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                  <tr className="border-b border-border bg-surface text-left text-xs font-medium uppercase text-ink/50">
                     <th className="px-4 py-3">Skill</th>
                     <th className="px-4 py-3">Type</th>
                     <th className="px-4 py-3">Category</th>
@@ -109,22 +109,22 @@ export default function AdminSkills() {
                   {data.content.map((s) => (
                       <tr key={s.id}>
                         <td className="px-4 py-3">
-                          <p className="font-medium text-slate-800">{s.name}</p>
+                          <p className="font-medium text-ink">{s.name}</p>
                           {s.description && (
-                              <p className="max-w-xs truncate text-xs text-slate-400">{s.description}</p>
+                              <p className="max-w-xs truncate text-xs text-ink/35">{s.description}</p>
                           )}
                         </td>
                         <td className="px-4 py-3">
                           <Badge variant={s.skillType === "TEACH" ? "blue" : "amber"}>{s.skillType}</Badge>
                         </td>
-                        <td className="px-4 py-3 text-slate-600">{s.category || "—"}</td>
+                        <td className="px-4 py-3 text-ink/60">{s.category || "—"}</td>
                         <td className="px-4 py-3">
-                          <p className="text-slate-700">{s.ownerName}</p>
-                          <p className="text-xs text-slate-400">{s.ownerEmail}</p>
+                          <p className="text-ink/75">{s.ownerName}</p>
+                          <p className="text-xs text-ink/35">{s.ownerEmail}</p>
                         </td>
                         <td className="px-4 py-3 text-right">
                           <Button variant="danger" size="sm" onClick={() => setDeleteTarget(s)}>
-                            <FiTrash2 className="h-3.5 w-3.5" /> Delete
+                            <Trash2 className="h-3.5 w-3.5" /> Delete
                           </Button>
                         </td>
                       </tr>
@@ -144,7 +144,7 @@ export default function AdminSkills() {
 
         <Modal isOpen={!!deleteTarget} onClose={() => setDeleteTarget(null)} title="Delete this skill?">
           <div className="space-y-4">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-ink/50">
               This permanently removes <strong>"{deleteTarget?.name}"</strong> (owned by {deleteTarget?.ownerName}).
               This can't be undone. If the skill is currently part of an active trade, deletion will be blocked.
             </p>

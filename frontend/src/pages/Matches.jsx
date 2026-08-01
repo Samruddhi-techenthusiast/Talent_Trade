@@ -1,9 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  FiUsers, FiArrowRight, FiMapPin, FiClock,
-  FiZap, FiBook, FiStar,
-} from "react-icons/fi";
+import { Users, ArrowRight, MapPin, Clock, Zap, BookOpen, Star,  } from "lucide-react";
 import AppLayout from "../components/shared/AppLayout";
 import Modal from "../components/ui/Modal";
 import Button from "../components/ui/Button";
@@ -27,9 +24,9 @@ function MatchesSkeleton() {
                 </div>
                 <Skeleton className="h-6 w-12 rounded-full" />
               </div>
-              <Skeleton className="h-12 w-full rounded-lg" />
-              <Skeleton className="h-12 w-full rounded-lg" />
-              <Skeleton className="h-9 w-full rounded-lg" />
+              <Skeleton className="h-12 w-full rounded-xl" />
+              <Skeleton className="h-12 w-full rounded-xl" />
+              <Skeleton className="h-9 w-full rounded-xl" />
             </div>
         ))}
       </div>
@@ -69,10 +66,10 @@ function MatchCard({ match, onSendTrade }) {
                 <Avatar name={userName} size="md" />
             )}
             <div className="min-w-0">
-              <p className="font-semibold text-slate-900 text-sm truncate">{userName}</p>
+              <p className="font-semibold text-ink text-sm truncate">{userName}</p>
               {location && (
-                  <p className="flex items-center gap-1 text-xs text-slate-400 mt-0.5">
-                    <FiMapPin className="h-3 w-3 flex-shrink-0" />
+                  <p className="flex items-center gap-1 text-xs text-ink/35 mt-0.5">
+                    <MapPin className="h-3 w-3 flex-shrink-0" />
                     <span className="truncate">{location}</span>
                   </p>
               )}
@@ -85,16 +82,16 @@ function MatchCard({ match, onSendTrade }) {
 
         {/* They can teach you */}
         {matchedTeachSkills.length > 0 && (
-            <div className="rounded-lg bg-secondary-50 border border-secondary-100 px-3 py-2.5">
+            <div className="rounded-xl bg-secondary-50 border border-secondary-100 px-3 py-2.5">
               <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide
             text-secondary-700 mb-1.5">
-                <FiZap className="h-3 w-3" />
+                <Zap className="h-3 w-3" />
                 They can teach you
               </p>
               <div className="flex flex-wrap gap-1">
                 {matchedTeachSkills.slice(0, 3).map((s) => (
                     <span key={s}
-                          className="rounded-md bg-white border border-secondary-200 px-2 py-0.5
+                          className="rounded-lg bg-white border border-secondary-200 px-2 py-0.5
                   text-xs font-medium text-secondary-700">
                 {s}
               </span>
@@ -110,16 +107,16 @@ function MatchCard({ match, onSendTrade }) {
 
         {/* They want to learn from you */}
         {matchedLearnSkills.length > 0 && (
-            <div className="rounded-lg bg-primary-50 border border-primary-100 px-3 py-2.5">
+            <div className="rounded-xl bg-primary-50 border border-primary-100 px-3 py-2.5">
               <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide
             text-primary-700 mb-1.5">
-                <FiBook className="h-3 w-3" />
+                <BookOpen className="h-3 w-3" />
                 Wants to learn from you
               </p>
               <div className="flex flex-wrap gap-1">
                 {matchedLearnSkills.slice(0, 3).map((s) => (
                     <span key={s}
-                          className="rounded-md bg-white border border-primary-200 px-2 py-0.5
+                          className="rounded-lg bg-white border border-primary-200 px-2 py-0.5
                   text-xs font-medium text-primary-700">
                 {s}
               </span>
@@ -135,8 +132,8 @@ function MatchCard({ match, onSendTrade }) {
 
         {/* Availability */}
         {availability && (
-            <p className="flex items-center gap-1.5 text-xs text-slate-500">
-              <FiClock className="h-3 w-3 text-slate-400 flex-shrink-0" />
+            <p className="flex items-center gap-1.5 text-xs text-ink/50">
+              <Clock className="h-3 w-3 text-ink/35 flex-shrink-0" />
               {availability}
             </p>
         )}
@@ -149,7 +146,7 @@ function MatchCard({ match, onSendTrade }) {
             onClick={() => onSendTrade(match)}
             className="mt-auto"
         >
-          <FiArrowRight className="h-3.5 w-3.5" />
+          <ArrowRight className="h-3.5 w-3.5" />
           Send Trade Request
         </Button>
       </div>
@@ -197,13 +194,13 @@ function SendTradeModal({ isOpen, onClose, selectedUser }) {
         <div className="space-y-4">
           {/* Skill to offer */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700">
+            <label className="mb-1.5 block text-sm font-medium text-ink/75">
               Skill I'll offer <span className="text-red-500">*</span>
             </label>
             <select
                 value={form.offeredSkillId}
                 onChange={(e) => setForm((f) => ({ ...f, offeredSkillId: e.target.value }))}
-                className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
+                className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
               bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30
               focus:border-primary-500"
             >
@@ -216,15 +213,15 @@ function SendTradeModal({ isOpen, onClose, selectedUser }) {
 
           {/* Message */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700">
-              Message <span className="text-slate-400">(optional)</span>
+            <label className="mb-1.5 block text-sm font-medium text-ink/75">
+              Message <span className="text-ink/35">(optional)</span>
             </label>
             <textarea
                 value={form.message}
                 onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
                 rows={3}
                 placeholder="Introduce yourself and explain what you'd like to trade…"
-                className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
+                className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
               resize-none focus:outline-none focus:ring-2 focus:ring-primary-500/30
               focus:border-primary-500"
             />
@@ -232,11 +229,11 @@ function SendTradeModal({ isOpen, onClose, selectedUser }) {
 
           {/* What they can teach you */}
           {selectedUser?.matchedTeachSkills?.length > 0 && (
-              <div className="rounded-lg bg-slate-50 border border-border px-4 py-3">
-                <p className="text-xs font-medium text-slate-500 mb-1.5">
+              <div className="rounded-xl bg-surface border border-border px-4 py-3">
+                <p className="text-xs font-medium text-ink/50 mb-1.5">
                   They can teach you:
                 </p>
-                <p className="text-sm text-slate-700 font-medium">
+                <p className="text-sm text-ink/75 font-medium">
                   {selectedUser.matchedTeachSkills.join(", ")}
                 </p>
               </div>
@@ -279,8 +276,8 @@ export default function Matches() {
       <AppLayout>
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-xl font-bold text-slate-900">Skill Matches</h1>
-          <p className="mt-0.5 text-sm text-slate-500">
+          <h1 className="text-xl font-bold text-ink">Skill Matches</h1>
+          <p className="mt-0.5 text-sm text-ink/50">
             {!loading && !error && `${matches.length} ${matches.length === 1 ? "person" : "people"} matched with your skills`}
           </p>
         </div>
@@ -302,16 +299,16 @@ export default function Matches() {
         {!loading && !error && matches.length === 0 && (
             <div className="flex flex-col items-center justify-center rounded-xl border
           border-dashed border-border bg-white py-16 px-6 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 mb-4">
-                <FiUsers className="h-6 w-6 text-slate-400" />
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-50 mb-4">
+                <Users className="h-6 w-6 text-ink/35" />
               </div>
-              <p className="font-semibold text-slate-700">No matches found</p>
-              <p className="text-sm text-slate-400 mt-1 max-w-xs">
+              <p className="font-semibold text-ink/75">No matches found</p>
+              <p className="text-sm text-ink/35 mt-1 max-w-xs">
                 Add teach and learn skills to your profile so we can find people to trade with.
               </p>
               <Button variant="primary" size="sm" className="mt-5"
                       onClick={() => navigate("/skills")}>
-                <FiArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" />
                 Add skills now
               </Button>
             </div>

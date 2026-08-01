@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { LuArrowLeftRight } from "react-icons/lu";
+import { ArrowLeftRight } from "lucide-react";
 import Modal from "../ui/Modal";
 import Select from "../ui/Select";
 import Button from "../ui/Button";
@@ -33,7 +33,6 @@ export default function RequestTradeModal({ isOpen, onClose, receiver, onSent })
 
     const receiverTeachSkills = receiver?.teachSkills || [];
 
-    // Load the current user's own "Teach" skills whenever the modal opens.
     useEffect(() => {
         if (!isOpen) return;
 
@@ -93,8 +92,8 @@ export default function RequestTradeModal({ isOpen, onClose, receiver, onSent })
     }
 
     const inputClass = (key) =>
-        `w-full rounded-lg border px-3.5 py-2.5 text-sm
-     focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-colors
+        `w-full rounded-xl border px-3.5 py-2.5 text-sm
+     focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors
      ${errors[key] ? "border-red-400 bg-red-50" : "border-border bg-white"}`;
 
     const noOwnTeachSkills = !loadingSkills && mySkills.length === 0;
@@ -105,31 +104,31 @@ export default function RequestTradeModal({ isOpen, onClose, receiver, onSent })
             <div className="space-y-4">
 
                 {noOwnTeachSkills && (
-                    <div className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-700">
+                    <div className="rounded-xl border border-ember-200 bg-ember-50 px-3.5 py-2.5 text-xs text-ember-700">
                         You don't have any "Teach" skills yet. Add one on your Skills page before sending a trade request.
                     </div>
                 )}
                 {noReceiverTeachSkills && (
-                    <div className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-700">
+                    <div className="rounded-xl border border-ember-200 bg-ember-50 px-3.5 py-2.5 text-xs text-ember-700">
                         {receiver?.fullName} hasn't listed any "Teach" skills yet, so there's nothing to request.
                     </div>
                 )}
 
                 {/* Skill swap preview */}
                 {(offeredSkillId || requestedSkillId) && (
-                    <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3">
+                    <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-primary-50 via-white to-ember-50 border border-border px-4 py-3">
                         <div className="flex-1 text-center">
-                            <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wide mb-1">Offering</p>
-                            <p className="text-sm font-semibold text-slate-800 truncate">
+                            <p className="text-[10px] font-semibold text-primary-600/70 uppercase tracking-wider mb-1">Offering</p>
+                            <p className="text-sm font-semibold text-ink truncate">
                                 {mySkills.find((s) => String(s.id) === String(offeredSkillId))?.name || "—"}
                             </p>
                         </div>
-                        <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-white border border-border shadow-sm">
-                            <LuArrowLeftRight className="h-3.5 w-3.5 text-slate-400" />
+                        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-white border border-border shadow-sm">
+                            <ArrowLeftRight className="h-3.5 w-3.5 text-primary-500" strokeWidth={2.25} />
                         </div>
                         <div className="flex-1 text-center">
-                            <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wide mb-1">For</p>
-                            <p className="text-sm font-semibold text-slate-800 truncate">
+                            <p className="text-[10px] font-semibold text-ember-600/80 uppercase tracking-wider mb-1">For</p>
+                            <p className="text-sm font-semibold text-ink truncate">
                                 {receiverTeachSkills.find((s) => String(s.id) === String(requestedSkillId))?.name || "—"}
                             </p>
                         </div>
@@ -137,44 +136,40 @@ export default function RequestTradeModal({ isOpen, onClose, receiver, onSent })
                 )}
 
                 {/* Skill you're offering */}
-                <div>
-                    <Select
-                        label="Skill you're offering"
-                        value={offeredSkillId}
-                        onChange={(e) => { setOfferedSkillId(e.target.value); setErrors((er) => ({ ...er, offeredSkillId: undefined })); }}
-                        error={errors.offeredSkillId}
-                        disabled={loadingSkills || noOwnTeachSkills}
-                    >
-                        <option value="">
-                            {loadingSkills ? "Loading your skills…" : "Select a skill you can teach"}
-                        </option>
-                        {mySkills.map((s) => (
-                            <option key={s.id} value={s.id}>{s.name}{s.level ? ` (${s.level})` : ""}</option>
-                        ))}
-                    </Select>
-                </div>
+                <Select
+                    label="Skill you're offering"
+                    value={offeredSkillId}
+                    onChange={(e) => { setOfferedSkillId(e.target.value); setErrors((er) => ({ ...er, offeredSkillId: undefined })); }}
+                    error={errors.offeredSkillId}
+                    disabled={loadingSkills || noOwnTeachSkills}
+                >
+                    <option value="">
+                        {loadingSkills ? "Loading your skills…" : "Select a skill you can teach"}
+                    </option>
+                    {mySkills.map((s) => (
+                        <option key={s.id} value={s.id}>{s.name}{s.level ? ` (${s.level})` : ""}</option>
+                    ))}
+                </Select>
 
                 {/* Skill to learn */}
-                <div>
-                    <Select
-                        label="Skill you want to learn"
-                        value={requestedSkillId}
-                        onChange={(e) => { setRequestedSkillId(e.target.value); setErrors((er) => ({ ...er, requestedSkillId: undefined })); }}
-                        error={errors.requestedSkillId}
-                        disabled={noReceiverTeachSkills}
-                    >
-                        <option value="">
-                            {`Select a skill ${receiver?.fullName || "they"} can teach`}
-                        </option>
-                        {receiverTeachSkills.map((s) => (
-                            <option key={s.id} value={s.id}>{s.name}{s.level ? ` (${s.level})` : ""}</option>
-                        ))}
-                    </Select>
-                </div>
+                <Select
+                    label="Skill you want to learn"
+                    value={requestedSkillId}
+                    onChange={(e) => { setRequestedSkillId(e.target.value); setErrors((er) => ({ ...er, requestedSkillId: undefined })); }}
+                    error={errors.requestedSkillId}
+                    disabled={noReceiverTeachSkills}
+                >
+                    <option value="">
+                        {`Select a skill ${receiver?.fullName || "they"} can teach`}
+                    </option>
+                    {receiverTeachSkills.map((s) => (
+                        <option key={s.id} value={s.id}>{s.name}{s.level ? ` (${s.level})` : ""}</option>
+                    ))}
+                </Select>
 
                 {/* Message */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">Message (optional)</label>
+                    <label className="mb-1.5 block text-sm font-medium text-ink/80">Message (optional)</label>
                     <textarea
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
@@ -182,7 +177,7 @@ export default function RequestTradeModal({ isOpen, onClose, receiver, onSent })
                         placeholder="Say hi, and explain what you'd like to trade…"
                         className={`${inputClass("message")} resize-none`}
                     />
-                    <p className={`mt-1 text-xs text-right ${message.length > 1000 ? "text-red-500" : "text-slate-400"}`}>
+                    <p className={`mt-1 text-xs text-right ${message.length > 1000 ? "text-red-500" : "text-ink/40"}`}>
                         {message.length}/1000
                     </p>
                     {errors.message && <p className="mt-1 text-xs text-red-500">{errors.message}</p>}
@@ -190,7 +185,7 @@ export default function RequestTradeModal({ isOpen, onClose, receiver, onSent })
 
                 {/* Preferred schedule */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">Preferred schedule (optional)</label>
+                    <label className="mb-1.5 block text-sm font-medium text-ink/80">Preferred schedule (optional)</label>
                     <input
                         value={preferredSchedule}
                         onChange={(e) => setPreferredSchedule(e.target.value)}

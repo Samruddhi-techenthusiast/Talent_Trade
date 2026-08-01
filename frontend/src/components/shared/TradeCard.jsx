@@ -1,27 +1,26 @@
-import { FiClock, FiCheckCircle, FiXCircle, FiSlash, FiCalendar } from "react-icons/fi";
-import { LuArrowLeftRight } from "react-icons/lu";
+import { Clock, CheckCircle2, XCircle, Ban, CalendarDays, ArrowLeftRight } from "lucide-react";
 import Avatar from "../ui/Avatar";
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
 
 const statusConfig = {
-  PENDING:   { label: "Pending",   variant: "amber", Icon: FiClock        },
-  ACCEPTED:  { label: "Accepted",  variant: "green", Icon: FiCheckCircle  },
-  REJECTED:  { label: "Rejected",  variant: "red",   Icon: FiXCircle      },
-  COMPLETED: { label: "Completed", variant: "blue",  Icon: FiCheckCircle  },
-  CANCELLED: { label: "Cancelled", variant: "gray",  Icon: FiSlash        },
+  PENDING:   { label: "Pending",   variant: "amber", Icon: Clock       },
+  ACCEPTED:  { label: "Accepted",  variant: "green",  Icon: CheckCircle2 },
+  REJECTED:  { label: "Rejected",  variant: "red",   Icon: XCircle     },
+  COMPLETED: { label: "Completed", variant: "blue",  Icon: CheckCircle2 },
+  CANCELLED: { label: "Cancelled", variant: "gray",  Icon: Ban         },
 };
 
 export default function TradeCard({
-                                    trade,
-                                    currentUserId,
-                                    onAccept,
-                                    onReject,
-                                    onComplete,
-                                    onCancel,
-                                    loading,
-                                  }) {
+  trade,
+  currentUserId,
+  onAccept,
+  onReject,
+  onComplete,
+  onCancel,
+  loading,
+}) {
   const {
     tradeId,
     senderName,
@@ -36,117 +35,92 @@ export default function TradeCard({
     createdAt,
   } = trade;
 
-  const cfg       = statusConfig[status] || { label: status, variant: "gray", Icon: FiClock };
-  const isSender   = senderId   === currentUserId;
+  const cfg = statusConfig[status] || { label: status, variant: "gray", Icon: Clock };
+  const isSender = senderId === currentUserId;
   const isReceiver = receiverId === currentUserId;
-  const otherName  = isSender ? receiverName : senderName;
+  const otherName = isSender ? receiverName : senderName;
   const StatusIcon = cfg.Icon;
 
   return (
-      <Card className="flex flex-col gap-4">
-
-        {/* Header — avatar + name + status */}
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Avatar name={otherName} size="sm" />
-            <div>
-              <p className="text-sm font-semibold text-slate-900">{otherName}</p>
-              <p className="text-xs text-slate-400">
-                {isSender ? "You sent" : "Received from them"} ·{" "}
-                {createdAt ? new Date(createdAt).toLocaleDateString() : ""}
-              </p>
-            </div>
-          </div>
-
-          <Badge variant={cfg.variant} className="flex items-center gap-1.5">
-            <StatusIcon className="h-3 w-3" />
-            {cfg.label}
-          </Badge>
-        </div>
-
-        {/* Skill swap row */}
-        <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3">
-          <div className="flex-1 text-center">
-            <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wide mb-1">
-              Offering
+    <Card className="flex flex-col gap-4">
+      {/* Header — avatar + name + status */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Avatar name={otherName} size="sm" />
+          <div>
+            <p className="text-sm font-semibold text-ink">{otherName}</p>
+            <p className="text-xs text-ink/40">
+              {isSender ? "You sent" : "Received from them"} ·{" "}
+              {createdAt ? new Date(createdAt).toLocaleDateString() : ""}
             </p>
-            <p className="text-sm font-semibold text-slate-800 truncate">{offeredSkill}</p>
-          </div>
-
-          <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-white border border-border shadow-sm">
-            <LuArrowLeftRight className="h-3.5 w-3.5 text-slate-400" />
-          </div>
-
-          <div className="flex-1 text-center">
-            <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wide mb-1">
-              For
-            </p>
-            <p className="text-sm font-semibold text-slate-800 truncate">{requestedSkill}</p>
           </div>
         </div>
 
-        {/* Optional message */}
-        {message && (
-            <p className="text-sm text-slate-500 italic border-l-2 border-slate-200 pl-3">
-              "{message}"
-            </p>
-        )}
+        <Badge variant={cfg.variant} className="flex items-center gap-1.5">
+          <StatusIcon className="h-3 w-3" strokeWidth={2.5} />
+          {cfg.label}
+        </Badge>
+      </div>
 
-        {/* Optional preferred schedule */}
-        {preferredSchedule && (
-            <p className="flex items-center gap-1.5 text-xs text-slate-500">
-              <FiCalendar className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" />
-              {preferredSchedule}
-            </p>
-        )}
+      {/* Skill swap row — the exchange signature moment of the whole product */}
+      <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-primary-50 via-white to-ember-50 border border-border px-4 py-3">
+        <div className="flex-1 text-center">
+          <p className="text-[10px] font-semibold text-primary-600/70 uppercase tracking-wider mb-1">
+            Offering
+          </p>
+          <p className="text-sm font-semibold text-ink truncate">{offeredSkill}</p>
+        </div>
 
-        {/* Actions — only shown when relevant */}
-        {status === "PENDING" && isReceiver && (
-            <div className="flex gap-2">
-              <Button
-                  variant="primary"
-                  size="sm"
-                  fullWidth
-                  loading={loading}
-                  onClick={() => onAccept(tradeId)}
-              >
-                Accept
-              </Button>
-              <Button
-                  variant="danger"
-                  size="sm"
-                  fullWidth
-                  loading={loading}
-                  onClick={() => onReject(tradeId)}
-              >
-                Decline
-              </Button>
-            </div>
-        )}
+        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-white border border-border shadow-sm">
+          <ArrowLeftRight className="h-3.5 w-3.5 text-primary-500" strokeWidth={2.25} />
+        </div>
 
-        {status === "PENDING" && isSender && (
-            <Button
-                variant="secondary"
-                size="sm"
-                fullWidth
-                loading={loading}
-                onClick={() => onCancel(tradeId)}
-            >
-              Cancel Request
-            </Button>
-        )}
+        <div className="flex-1 text-center">
+          <p className="text-[10px] font-semibold text-ember-600/80 uppercase tracking-wider mb-1">
+            For
+          </p>
+          <p className="text-sm font-semibold text-ink truncate">{requestedSkill}</p>
+        </div>
+      </div>
 
-        {status === "ACCEPTED" && (isSender || isReceiver) && (
-            <Button
-                variant="secondary"
-                size="sm"
-                fullWidth
-                loading={loading}
-                onClick={() => onComplete(tradeId)}
-            >
-              Mark as Completed
-            </Button>
-        )}
-      </Card>
+      {/* Optional message */}
+      {message && (
+        <p className="text-sm text-ink/55 italic border-l-2 border-primary-200 pl-3">
+          "{message}"
+        </p>
+      )}
+
+      {/* Optional preferred schedule */}
+      {preferredSchedule && (
+        <p className="flex items-center gap-1.5 text-xs text-ink/55">
+          <CalendarDays className="h-3.5 w-3.5 text-ink/35 flex-shrink-0" strokeWidth={2} />
+          {preferredSchedule}
+        </p>
+      )}
+
+      {/* Actions — only shown when relevant */}
+      {status === "PENDING" && isReceiver && (
+        <div className="flex gap-2">
+          <Button variant="primary" size="sm" fullWidth loading={loading} onClick={() => onAccept(tradeId)}>
+            Accept
+          </Button>
+          <Button variant="danger" size="sm" fullWidth loading={loading} onClick={() => onReject(tradeId)}>
+            Decline
+          </Button>
+        </div>
+      )}
+
+      {status === "PENDING" && isSender && (
+        <Button variant="secondary" size="sm" fullWidth loading={loading} onClick={() => onCancel(tradeId)}>
+          Cancel Request
+        </Button>
+      )}
+
+      {status === "ACCEPTED" && (isSender || isReceiver) && (
+        <Button variant="secondary" size="sm" fullWidth loading={loading} onClick={() => onComplete(tradeId)}>
+          Mark as Completed
+        </Button>
+      )}
+    </Card>
   );
 }

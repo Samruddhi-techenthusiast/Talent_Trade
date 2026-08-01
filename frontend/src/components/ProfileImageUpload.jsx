@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { FiCamera } from "react-icons/fi";
+import { Camera } from "lucide-react";
 import Avatar from "./ui/Avatar";
 import { useProfileImageUpload } from "../hooks/useProfileImageUpload";
 
@@ -40,7 +40,7 @@ export default function ProfileImageUpload({ name, currentUrl, onUpload }) {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="relative group rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                className="relative group rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                 aria-label="Change profile photo"
             >
                 {currentUrl ? (
@@ -62,7 +62,7 @@ export default function ProfileImageUpload({ name, currentUrl, onUpload }) {
                     {uploading ? (
                         <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
                     ) : (
-                        <FiCamera className="h-5 w-5 text-white" />
+                        <Camera className="h-5 w-5 text-white" />
                     )}
                 </div>
             </button>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiZap, FiRefreshCw, FiUsers, FiArrowRight } from "react-icons/fi";
+import { Zap, RefreshCw, Users, ArrowRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import AppLayout from "../components/shared/AppLayout";
 import StatCard from "../components/shared/StatCard";
@@ -15,19 +15,19 @@ function EmptyState({ icon: Icon, title, description, action }) {
   const navigate = useNavigate();
   return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-white py-10 px-6 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 mb-3">
-          <Icon className="h-5 w-5 text-slate-400" />
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 mb-3">
+          <Icon className="h-5 w-5 text-ink/35" />
         </div>
-        <p className="font-medium text-slate-700 text-sm">{title}</p>
-        <p className="text-xs text-slate-400 mt-1 max-w-[200px]">{description}</p>
+        <p className="font-medium text-ink/75 text-sm">{title}</p>
+        <p className="text-xs text-ink/35 mt-1 max-w-[200px]">{description}</p>
         {action && (
             <button
                 onClick={() => navigate(action.href)}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-600
-            px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700 transition-colors"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary-600
+            px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-700 transition-colors"
             >
               {action.label}
-              <FiArrowRight className="h-3 w-3" />
+              <ArrowRight className="h-3 w-3" />
             </button>
         )}
       </div>
@@ -92,10 +92,10 @@ export default function Dashboard() {
       <AppLayout>
 
         {/* ── Welcome banner ─────────────────────────────────────────────────── */}
-        <div className="mb-6 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-700 p-6 text-white">
-          <p className="text-sm font-medium text-blue-100">{greeting},</p>
+        <div className="mb-6 rounded-2xl bg-gradient-to-r from-primary-700 via-primary-800 to-ink p-6 text-white">
+          <p className="text-sm font-medium text-primary-100">{greeting},</p>
           <h1 className="mt-0.5 text-2xl font-bold tracking-tight">{firstName}</h1>
-          <p className="mt-1 text-sm text-blue-100">
+          <p className="mt-1 text-sm text-primary-100">
             Here's a snapshot of your skill trade activity.
           </p>
         </div>
@@ -108,21 +108,21 @@ export default function Dashboard() {
               <StatCard
                   label="Total Skills"
                   value={stats.skills}
-                  icon={<FiZap />}
+                  icon={<Zap />}
                   color="blue"
                   onClick={() => navigate("/skills")}
               />
               <StatCard
                   label="Active Trades"
                   value={stats.trades}
-                  icon={<FiRefreshCw />}
+                  icon={<RefreshCw />}
                   color="green"
                   onClick={() => navigate("/trades")}
               />
               <StatCard
                   label="Matches Found"
                   value={stats.matches}
-                  icon={<FiUsers />}
+                  icon={<Users />}
                   color="purple"
                   onClick={() => navigate("/matches")}
               />
@@ -142,14 +142,14 @@ export default function Dashboard() {
                           <Skeleton className="h-3 w-20" />
                         </div>
                       </div>
-                      <Skeleton className="h-14 w-full rounded-lg" />
+                      <Skeleton className="h-14 w-full rounded-xl" />
                     </div>
                 ))}
               </div>
               <div className="lg:col-span-2 space-y-3">
                 {[1, 2].map((i) => (
                     <div key={i} className="rounded-xl border border-border bg-white p-5">
-                      <Skeleton className="h-10 w-full mb-3 rounded-lg" />
+                      <Skeleton className="h-10 w-full mb-3 rounded-xl" />
                       <Skeleton className="h-6 w-3/4" />
                     </div>
                 ))}
@@ -161,19 +161,19 @@ export default function Dashboard() {
               {/* Recent trades */}
               <div className="lg:col-span-3">
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-slate-900">Recent Trades</h2>
+                  <h2 className="text-sm font-semibold text-ink">Recent Trades</h2>
                   <button
                       onClick={() => navigate("/trades")}
-                      className="flex items-center gap-1 text-xs font-medium text-brand-600
-                  hover:text-brand-700 transition-colors"
+                      className="flex items-center gap-1 text-xs font-medium text-primary-600
+                  hover:text-primary-700 transition-colors"
                   >
-                    View all <FiArrowRight className="h-3 w-3" />
+                    View all <ArrowRight className="h-3 w-3" />
                   </button>
                 </div>
 
                 {recentTrades.length === 0 ? (
                     <EmptyState
-                        icon={FiRefreshCw}
+                        icon={RefreshCw}
                         title="No trades yet"
                         description="Find a match and send your first trade request."
                         action={{ label: "Browse matches", href: "/matches" }}
@@ -190,19 +190,19 @@ export default function Dashboard() {
               {/* Top matches */}
               <div className="lg:col-span-2">
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-slate-900">Top Matches</h2>
+                  <h2 className="text-sm font-semibold text-ink">Top Matches</h2>
                   <button
                       onClick={() => navigate("/matches")}
-                      className="flex items-center gap-1 text-xs font-medium text-brand-600
-                  hover:text-brand-700 transition-colors"
+                      className="flex items-center gap-1 text-xs font-medium text-primary-600
+                  hover:text-primary-700 transition-colors"
                   >
-                    View all <FiArrowRight className="h-3 w-3" />
+                    View all <ArrowRight className="h-3 w-3" />
                   </button>
                 </div>
 
                 {matches.length === 0 ? (
                     <EmptyState
-                        icon={FiUsers}
+                        icon={Users}
                         title="No matches yet"
                         description="Add teach and learn skills to get matched."
                         action={{ label: "Add skills", href: "/skills" }}

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { FiRefreshCw, FiArrowRight, FiStar } from "react-icons/fi";
+import { RefreshCw, ArrowRight, Star } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import AppLayout from "../components/shared/AppLayout";
 import TradeCard from "../components/shared/TradeCard";
@@ -31,14 +31,14 @@ function StarPicker({ value, onChange }) {
             >
               <svg
                   className={`h-8 w-8 transition-colors
-              ${star <= (hovered || value) ? "text-amber-400" : "text-slate-200"}`}
+              ${star <= (hovered || value) ? "text-ember-400" : "text-border"}`}
                   fill="currentColor" viewBox="0 0 20 20">
                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
               </svg>
             </button>
         ))}
         {value > 0 && (
-            <span className="ml-2 text-sm font-medium text-slate-600">
+            <span className="ml-2 text-sm font-medium text-ink/60">
           {["", "Poor", "Fair", "Good", "Very good", "Excellent"][value]}
         </span>
         )}
@@ -50,21 +50,21 @@ function StarPicker({ value, onChange }) {
 function SmallStarPicker({ value, onChange, label }) {
   return (
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-slate-700">{label}</label>
+        <label className="mb-1.5 block text-sm font-medium text-ink/75">{label}</label>
         <div className="flex items-center gap-0.5">
           {[1, 2, 3, 4, 5].map((star) => (
               <button key={star} type="button" onClick={() => onChange(star)}
                       className="focus-visible:outline-none">
                 <svg
                     className={`h-5 w-5 transition-colors
-                ${star <= (value || 0) ? "text-amber-400" : "text-slate-200"}`}
+                ${star <= (value || 0) ? "text-ember-400" : "text-border"}`}
                     fill="currentColor" viewBox="0 0 20 20">
                   <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                 </svg>
               </button>
           ))}
           {value > 0 && (
-              <span className="ml-1.5 text-xs text-slate-500">{value}/5</span>
+              <span className="ml-1.5 text-xs text-ink/50">{value}/5</span>
           )}
         </div>
       </div>
@@ -127,7 +127,7 @@ function RateTradeModal({ isOpen, onClose, trade, currentUserId, onRated }) {
 
           {/* Overall stars — required */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
+            <label className="mb-2 block text-sm font-medium text-ink/75">
               Overall Rating <span className="text-red-500">*</span>
             </label>
             <StarPicker value={stars} onChange={(v) => { setStars(v); setErrors({}); }} />
@@ -135,8 +135,8 @@ function RateTradeModal({ isOpen, onClose, trade, currentUserId, onRated }) {
           </div>
 
           {/* Dimension ratings — optional */}
-          <div className="rounded-xl border border-border bg-slate-50 p-4 space-y-4">
-            <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
+          <div className="rounded-xl border border-border bg-surface p-4 space-y-4">
+            <p className="text-xs font-medium text-ink/50 uppercase tracking-wide">
               Optional — Rate specific dimensions
             </p>
             <SmallStarPicker
@@ -153,17 +153,17 @@ function RateTradeModal({ isOpen, onClose, trade, currentUserId, onRated }) {
 
           {/* Would recommend */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
+            <label className="mb-2 block text-sm font-medium text-ink/75">
               Would you recommend {otherUser.name}?
             </label>
             <div className="flex gap-2">
               {[{ value: true, label: "Yes" }, { value: false, label: "No" }].map(({ value, label }) => (
                   <button key={label} type="button"
                           onClick={() => setWouldRecommend(v => v === value ? null : value)}
-                          className={`flex-1 rounded-lg border py-2 text-sm font-medium transition-colors
+                          className={`flex-1 rounded-xl border py-2 text-sm font-medium transition-colors
                   ${wouldRecommend === value
-                              ? "bg-brand-600 text-white border-brand-600"
-                              : "bg-white text-slate-600 border-border hover:border-brand-400"
+                              ? "bg-primary-600 text-white border-primary-600"
+                              : "bg-white text-ink/60 border-border hover:border-primary-400"
                           }`}
                   >
                     {label}
@@ -174,20 +174,20 @@ function RateTradeModal({ isOpen, onClose, trade, currentUserId, onRated }) {
 
           {/* Comment */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700">
-              Review <span className="text-slate-400">(optional)</span>
+            <label className="mb-1.5 block text-sm font-medium text-ink/75">
+              Review <span className="text-ink/35">(optional)</span>
             </label>
             <textarea value={comment} onChange={(e) => { setComment(e.target.value); setErrors({}); }}
                       rows={3} placeholder="Share your experience…"
-                      className={`w-full rounded-lg border px-3.5 py-2.5 text-sm resize-none
-              focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500
+                      className={`w-full rounded-xl border px-3.5 py-2.5 text-sm resize-none
+              focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500
               ${errors.comment ? "border-red-400" : "border-border"}`} />
             <div className="flex items-center justify-between mt-1">
               {errors.comment
                   ? <p className="text-xs text-red-500">{errors.comment}</p>
                   : <span />
               }
-              <p className={`text-xs text-right ${comment.length > 1000 ? "text-red-500" : "text-slate-400"}`}>
+              <p className={`text-xs text-right ${comment.length > 1000 ? "text-red-500" : "text-ink/35"}`}>
                 {comment.length}/1000
               </p>
             </div>
@@ -198,7 +198,7 @@ function RateTradeModal({ isOpen, onClose, trade, currentUserId, onRated }) {
             <Button variant="secondary" fullWidth onClick={onClose}>Cancel</Button>
             <Button variant="primary" fullWidth loading={saving} onClick={handleSubmit}
                     disabled={stars === 0}>
-              <FiStar className="h-3.5 w-3.5" />
+              <Star className="h-3.5 w-3.5" />
               Submit Rating
             </Button>
           </div>
@@ -242,15 +242,15 @@ function EmptyTrades({ tab }) {
   return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed
       border-border bg-white py-16 px-6 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 mb-3">
-          <FiRefreshCw className="h-5 w-5 text-slate-400" />
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 mb-3">
+          <RefreshCw className="h-5 w-5 text-ink/35" />
         </div>
-        <p className="font-medium text-slate-700 text-sm">{title}</p>
-        <p className="text-xs text-slate-400 mt-1 max-w-xs">{desc}</p>
+        <p className="font-medium text-ink/75 text-sm">{title}</p>
+        <p className="text-xs text-ink/35 mt-1 max-w-xs">{desc}</p>
         {(tab === "All" || tab === "Sent") && (
-            <a href="/matches" className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-brand-600
-          px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition-colors">
-              Browse matches <FiArrowRight className="h-3.5 w-3.5" />
+            <a href="/matches" className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-primary-600
+          px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 transition-colors">
+              Browse matches <ArrowRight className="h-3.5 w-3.5" />
             </a>
         )}
       </div>
@@ -329,18 +329,18 @@ export default function Trades() {
       <AppLayout>
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-xl font-bold text-slate-900">Trades</h1>
-          <p className="mt-0.5 text-sm text-slate-500">Manage your skill exchange requests</p>
+          <h1 className="text-xl font-bold text-ink">Trades</h1>
+          <p className="mt-0.5 text-sm text-ink/50">Manage your skill exchange requests</p>
         </div>
 
         {/* Tab bar */}
-        <div className="flex gap-1 rounded-xl bg-slate-100 p-1 mb-6 w-fit">
+        <div className="flex gap-1 rounded-xl bg-primary-50 p-1 mb-6 w-fit">
           {TABS.map(({ key, label }) => (
               <button key={key} onClick={() => setActiveTab(key)}
-                      className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-colors
+                      className={`rounded-xl px-4 py-1.5 text-sm font-medium transition-colors
               ${activeTab === key
-                          ? "bg-white text-slate-900 shadow-sm"
-                          : "text-slate-500 hover:text-slate-700"
+                          ? "bg-white text-ink shadow-sm"
+                          : "text-ink/50 hover:text-ink/75"
                       }`}
               >
                 {label}
@@ -369,13 +369,13 @@ export default function Trades() {
                     {t.status === "COMPLETED" && (
                         <div className="mt-2 flex justify-end">
                           {ratedTradeIds.has(t.tradeId) ? (
-                              <span className="flex items-center gap-1.5 text-xs text-green-600 font-medium px-3 py-1.5 rounded-lg bg-green-50 border border-green-100">
-                      <FiStar className="h-3.5 w-3.5" />
+                              <span className="flex items-center gap-1.5 text-xs text-teal-600 font-medium px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-100">
+                      <Star className="h-3.5 w-3.5" />
                       You've rated this trade
                     </span>
                           ) : (
                               <Button variant="secondary" size="sm" onClick={() => setRateTarget(t)}>
-                                <FiStar className="h-3.5 w-3.5" />
+                                <Star className="h-3.5 w-3.5" />
                                 Rate this trade
                               </Button>
                           )}

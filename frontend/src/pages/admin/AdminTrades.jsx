@@ -37,8 +37,8 @@ export default function AdminTrades() {
   return (
       <AdminLayout>
         <div className="mb-6">
-          <h1 className="text-2xl font-semibold text-slate-900">Admin Console</h1>
-          <p className="mt-1 text-sm text-slate-500">Monitor every trade happening on the platform.</p>
+          <h1 className="text-2xl font-semibold text-ink">Admin Console</h1>
+          <p className="mt-1 text-sm text-ink/50">Monitor every trade happening on the platform.</p>
         </div>
 
         <AdminTabs />
@@ -47,8 +47,8 @@ export default function AdminTrades() {
           <select
               value={status}
               onChange={(e) => { setStatus(e.target.value); setPage(0); }}
-              className="rounded-lg border border-border bg-white px-3 py-2.5 text-sm
-              focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+              className="rounded-xl border border-border bg-white px-3 py-2.5 text-sm
+              focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
           >
             <option value="">All statuses</option>
             {Object.keys(STATUS_VARIANT).map((s) => <option key={s} value={s}>{s}</option>)}
@@ -56,13 +56,13 @@ export default function AdminTrades() {
         </div>
 
         {loading ? <PageLoader /> : !data || data.content.length === 0 ? (
-            <Card className="py-16 text-center text-sm text-slate-400">No trades found.</Card>
+            <Card className="py-16 text-center text-sm text-ink/35">No trades found.</Card>
         ) : (
             <Card padding={false} className="overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                  <tr className="border-b border-border bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                  <tr className="border-b border-border bg-surface text-left text-xs font-medium uppercase text-ink/50">
                     <th className="px-4 py-3">Sender</th>
                     <th className="px-4 py-3">Receiver</th>
                     <th className="px-4 py-3">Offered</th>
@@ -74,14 +74,14 @@ export default function AdminTrades() {
                   <tbody className="divide-y divide-border">
                   {data.content.map((t) => (
                       <tr key={t.tradeId}>
-                        <td className="px-4 py-3 text-slate-700">{t.senderName}</td>
-                        <td className="px-4 py-3 text-slate-700">{t.receiverName}</td>
-                        <td className="px-4 py-3 text-slate-600">{t.offeredSkill}</td>
-                        <td className="px-4 py-3 text-slate-600">{t.requestedSkill}</td>
+                        <td className="px-4 py-3 text-ink/75">{t.senderName}</td>
+                        <td className="px-4 py-3 text-ink/75">{t.receiverName}</td>
+                        <td className="px-4 py-3 text-ink/60">{t.offeredSkill}</td>
+                        <td className="px-4 py-3 text-ink/60">{t.requestedSkill}</td>
                         <td className="px-4 py-3">
                           <Badge variant={STATUS_VARIANT[t.status] || "gray"}>{t.status}</Badge>
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-400">
+                        <td className="px-4 py-3 text-xs text-ink/35">
                           {new Date(t.createdAt).toLocaleDateString()}
                         </td>
                       </tr>

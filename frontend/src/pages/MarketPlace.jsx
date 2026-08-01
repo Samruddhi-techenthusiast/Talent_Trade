@@ -1,10 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-    FiSearch, FiFilter, FiX, FiMapPin, FiStar,
-    FiClock, FiMonitor, FiUsers, FiChevronLeft,
-    FiChevronRight, FiArrowRight, FiSliders,
-} from "react-icons/fi";
+import { Search, Filter, X, MapPin, Star, Clock, Monitor, Users, ChevronLeft, ChevronRight, ArrowRight, SlidersHorizontal,  } from "lucide-react";
 import AppLayout from "../components/shared/AppLayout";
 import Card from "../components/ui/Card";
 import Badge from "../components/ui/Badge";
@@ -62,12 +58,12 @@ function Stars({ value }) {
     return (
         <span className="flex items-center gap-0.5">
       {[1, 2, 3, 4, 5].map((i) => (
-          <svg key={i} className={`h-3 w-3 ${i <= Math.round(value) ? "text-amber-400" : "text-slate-200"}`}
+          <svg key={i} className={`h-3 w-3 ${i <= Math.round(value) ? "text-ember-400" : "text-border"}`}
                fill="currentColor" viewBox="0 0 20 20">
               <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
           </svg>
       ))}
-            <span className="ml-1 text-xs font-medium text-slate-600">{value.toFixed(1)}</span>
+            <span className="ml-1 text-xs font-medium text-ink/60">{value.toFixed(1)}</span>
     </span>
     );
 }
@@ -92,7 +88,7 @@ function SkillCardSkeleton() {
                 <Skeleton className="h-3 w-full" />
                 <Skeleton className="h-3 w-3/4" />
             </div>
-            <Skeleton className="h-8 w-full rounded-lg" />
+            <Skeleton className="h-8 w-full rounded-xl" />
         </div>
     );
 }
@@ -126,10 +122,10 @@ function SkillCard({ skill, onViewProfile }) {
                         <Avatar name={skill.ownerName} size="sm" />
                     )}
                     <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900 truncate">{skill.ownerName}</p>
+                        <p className="text-sm font-semibold text-ink truncate">{skill.ownerName}</p>
                         {skill.ownerLocation && (
-                            <p className="flex items-center gap-1 text-xs text-slate-400">
-                                <FiMapPin className="h-3 w-3 flex-shrink-0" />
+                            <p className="flex items-center gap-1 text-xs text-ink/35">
+                                <MapPin className="h-3 w-3 flex-shrink-0" />
                                 <span className="truncate">{skill.ownerLocation}</span>
                             </p>
                         )}
@@ -141,11 +137,11 @@ function SkillCard({ skill, onViewProfile }) {
 
             {/* Skill name */}
             <div>
-                <h3 className="font-bold text-slate-900 text-base leading-tight">
+                <h3 className="font-bold text-ink text-base leading-tight">
                     {skill.skillName}
                 </h3>
                 {skill.category && (
-                    <p className="text-xs text-slate-400 mt-0.5">{skill.category}</p>
+                    <p className="text-xs text-ink/35 mt-0.5">{skill.category}</p>
                 )}
             </div>
 
@@ -158,7 +154,7 @@ function SkillCard({ skill, onViewProfile }) {
                 )}
                 {skill.ownerPreferredMode && (
                     <Badge variant={MODE_VARIANT[skill.ownerPreferredMode] || "gray"}>
-                        <FiMonitor className="h-2.5 w-2.5 mr-0.5" />
+                        <Monitor className="h-2.5 w-2.5 mr-0.5" />
                         {skill.ownerPreferredMode.charAt(0) + skill.ownerPreferredMode.slice(1).toLowerCase()}
                     </Badge>
                 )}
@@ -171,15 +167,15 @@ function SkillCard({ skill, onViewProfile }) {
 
             {/* Description */}
             {skill.description && (
-                <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                <p className="text-xs text-ink/50 leading-relaxed line-clamp-2">
                     {skill.description}
                 </p>
             )}
 
             {/* Availability */}
             {skill.ownerAvailability && (
-                <p className="flex items-center gap-1.5 text-xs text-slate-500">
-                    <FiClock className="h-3 w-3 text-slate-400 flex-shrink-0" />
+                <p className="flex items-center gap-1.5 text-xs text-ink/50">
+                    <Clock className="h-3 w-3 text-ink/35 flex-shrink-0" />
                     {skill.ownerAvailability}
                 </p>
             )}
@@ -192,7 +188,7 @@ function SkillCard({ skill, onViewProfile }) {
                 onClick={() => onViewProfile(skill.ownerId)}
             >
                 View Profile
-                <FiArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" />
             </Button>
         </Card>
     );
@@ -204,10 +200,10 @@ function FilterPanel({ filters, onChange, onReset, activeCount }) {
         <div className="rounded-xl border border-border bg-white p-5 space-y-5">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <FiSliders className="h-4 w-4 text-slate-500" />
-                    <span className="text-sm font-semibold text-slate-900">Filters</span>
+                    <SlidersHorizontal className="h-4 w-4 text-ink/50" />
+                    <span className="text-sm font-semibold text-ink">Filters</span>
                     {activeCount > 0 && (
-                        <span className="rounded-full bg-brand-100 text-brand-700 px-1.5 py-0.5 text-xs font-semibold">
+                        <span className="rounded-full bg-primary-100 text-primary-700 px-1.5 py-0.5 text-xs font-semibold">
               {activeCount}
             </span>
                     )}
@@ -215,7 +211,7 @@ function FilterPanel({ filters, onChange, onReset, activeCount }) {
                 {activeCount > 0 && (
                     <button
                         onClick={onReset}
-                        className="text-xs text-slate-400 hover:text-slate-600 transition-colors"
+                        className="text-xs text-ink/35 hover:text-ink/60 transition-colors"
                     >
                         Reset all
                     </button>
@@ -224,14 +220,14 @@ function FilterPanel({ filters, onChange, onReset, activeCount }) {
 
             {/* Category */}
             <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-500 uppercase tracking-wide">
+                <label className="mb-1.5 block text-xs font-medium text-ink/50 uppercase tracking-wide">
                     Category
                 </label>
                 <select
                     value={filters.category}
                     onChange={(e) => onChange("category", e.target.value)}
-                    className="w-full rounded-lg border border-border px-3 py-2 text-sm bg-white
-            focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                    className="w-full rounded-xl border border-border px-3 py-2 text-sm bg-white
+            focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                 >
                     <option value="">All categories</option>
                     {CATEGORIES.map((c) => (
@@ -242,7 +238,7 @@ function FilterPanel({ filters, onChange, onReset, activeCount }) {
 
             {/* Level */}
             <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-500 uppercase tracking-wide">
+                <label className="mb-1.5 block text-xs font-medium text-ink/50 uppercase tracking-wide">
                     Proficiency Level
                 </label>
                 <div className="space-y-1.5">
@@ -255,15 +251,15 @@ function FilterPanel({ filters, onChange, onReset, activeCount }) {
                                 checked={filters.proficiencyLevel === value}
                                 onChange={() => onChange("proficiencyLevel",
                                     filters.proficiencyLevel === value ? "" : value)}
-                                className="accent-brand-600"
+                                className="accent-primary-600"
                             />
-                            <span className="text-sm text-slate-700">{label}</span>
+                            <span className="text-sm text-ink/75">{label}</span>
                         </label>
                     ))}
                     {filters.proficiencyLevel && (
                         <button
                             onClick={() => onChange("proficiencyLevel", "")}
-                            className="text-xs text-slate-400 hover:text-slate-600 transition-colors"
+                            className="text-xs text-ink/35 hover:text-ink/60 transition-colors"
                         >
                             Clear
                         </button>
@@ -273,14 +269,14 @@ function FilterPanel({ filters, onChange, onReset, activeCount }) {
 
             {/* Experience */}
             <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-500 uppercase tracking-wide">
+                <label className="mb-1.5 block text-xs font-medium text-ink/50 uppercase tracking-wide">
                     Experience
                 </label>
                 <select
                     value={filters.minExperience}
                     onChange={(e) => onChange("minExperience", e.target.value)}
-                    className="w-full rounded-lg border border-border px-3 py-2 text-sm bg-white
-            focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                    className="w-full rounded-xl border border-border px-3 py-2 text-sm bg-white
+            focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                 >
                     {EXP_OPTIONS.map(({ value, label }) => (
                         <option key={value} value={value}>{label}</option>
@@ -290,7 +286,7 @@ function FilterPanel({ filters, onChange, onReset, activeCount }) {
 
             {/* Mode */}
             <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-500 uppercase tracking-wide">
+                <label className="mb-1.5 block text-xs font-medium text-ink/50 uppercase tracking-wide">
                     Learning Mode
                 </label>
                 <div className="flex gap-2 flex-wrap">
@@ -299,10 +295,10 @@ function FilterPanel({ filters, onChange, onReset, activeCount }) {
                             key={value}
                             onClick={() => onChange("preferredMode",
                                 filters.preferredMode === value ? "" : value)}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-colors
+                            className={`rounded-xl px-3 py-1.5 text-xs font-medium border transition-colors
                 ${filters.preferredMode === value
-                                ? "bg-brand-600 text-white border-brand-600"
-                                : "bg-white text-slate-600 border-border hover:border-brand-400"
+                                ? "bg-primary-600 text-white border-primary-600"
+                                : "bg-white text-ink/60 border-border hover:border-primary-400"
                             }`}
                         >
                             {label}
@@ -313,14 +309,14 @@ function FilterPanel({ filters, onChange, onReset, activeCount }) {
 
             {/* Sort */}
             <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-500 uppercase tracking-wide">
+                <label className="mb-1.5 block text-xs font-medium text-ink/50 uppercase tracking-wide">
                     Sort By
                 </label>
                 <select
                     value={filters.sortBy}
                     onChange={(e) => onChange("sortBy", e.target.value)}
-                    className="w-full rounded-lg border border-border px-3 py-2 text-sm bg-white
-            focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                    className="w-full rounded-xl border border-border px-3 py-2 text-sm bg-white
+            focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                 >
                     {SORT_OPTIONS.map(({ value, label }) => (
                         <option key={value} value={value}>{label}</option>
@@ -345,19 +341,19 @@ function Pagination({ page, totalPages, onPageChange }) {
             <button
                 onClick={() => onPageChange(page - 1)}
                 disabled={page === 0}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-border
-          text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-border
+          text-ink/50 hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-                <FiChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-4 w-4" />
             </button>
 
             {start > 0 && (
                 <>
                     <button onClick={() => onPageChange(0)}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-sm text-slate-600 hover:bg-slate-50">
+                            className="flex h-8 w-8 items-center justify-center rounded-xl border border-border text-sm text-ink/60 hover:bg-surface">
                         1
                     </button>
-                    {start > 1 && <span className="text-slate-400 text-sm px-1">…</span>}
+                    {start > 1 && <span className="text-ink/35 text-sm px-1">…</span>}
                 </>
             )}
 
@@ -365,11 +361,11 @@ function Pagination({ page, totalPages, onPageChange }) {
                 <button
                     key={p}
                     onClick={() => onPageChange(p)}
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg border text-sm
+                    className={`flex h-8 w-8 items-center justify-center rounded-xl border text-sm
             transition-colors
             ${p === page
-                        ? "bg-brand-600 text-white border-brand-600 font-semibold"
-                        : "border-border text-slate-600 hover:bg-slate-50"
+                        ? "bg-primary-600 text-white border-primary-600 font-semibold"
+                        : "border-border text-ink/60 hover:bg-surface"
                     }`}
                 >
                     {p + 1}
@@ -378,9 +374,9 @@ function Pagination({ page, totalPages, onPageChange }) {
 
             {end < totalPages - 1 && (
                 <>
-                    {end < totalPages - 2 && <span className="text-slate-400 text-sm px-1">…</span>}
+                    {end < totalPages - 2 && <span className="text-ink/35 text-sm px-1">…</span>}
                     <button onClick={() => onPageChange(totalPages - 1)}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-sm text-slate-600 hover:bg-slate-50">
+                            className="flex h-8 w-8 items-center justify-center rounded-xl border border-border text-sm text-ink/60 hover:bg-surface">
                         {totalPages}
                     </button>
                 </>
@@ -389,10 +385,10 @@ function Pagination({ page, totalPages, onPageChange }) {
             <button
                 onClick={() => onPageChange(page + 1)}
                 disabled={page >= totalPages - 1}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-border
-          text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-border
+          text-ink/50 hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-                <FiChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-4 w-4" />
             </button>
         </div>
     );
@@ -485,8 +481,8 @@ export default function Marketplace() {
         <AppLayout>
             {/* ── Page header ──────────────────────────────────────────────────── */}
             <div className="mb-6">
-                <h1 className="text-xl font-bold text-slate-900">Skill Marketplace</h1>
-                <p className="mt-0.5 text-sm text-slate-500">
+                <h1 className="text-xl font-bold text-ink">Skill Marketplace</h1>
+                <p className="mt-0.5 text-sm text-ink/50">
                     Discover people who can teach you something new
                 </p>
             </div>
@@ -495,7 +491,7 @@ export default function Marketplace() {
             <div className="mb-5 flex gap-3">
                 <div className="relative flex-1">
                     <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                        <FiSearch className="h-4 w-4 text-slate-400" />
+                        <Search className="h-4 w-4 text-ink/35" />
                     </div>
                     <input
                         type="search"
@@ -503,16 +499,16 @@ export default function Marketplace() {
                         onChange={handleKeywordChange}
                         placeholder="Search by skill name, e.g. React, Guitar, Python…"
                         className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4
-              text-sm text-slate-900 placeholder:text-slate-400 shadow-sm
-              focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500
+              text-sm text-ink placeholder:text-ink/35 shadow-sm
+              focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500
               transition-colors"
                     />
                     {searchInput && (
                         <button
                             onClick={() => { setSearchInput(""); setFilters((f) => ({ ...f, keyword: "" })); }}
-                            className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600"
+                            className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-ink/35 hover:text-ink/60"
                         >
-                            <FiX className="h-4 w-4" />
+                            <X className="h-4 w-4" />
                         </button>
                     )}
                 </div>
@@ -523,11 +519,11 @@ export default function Marketplace() {
                     className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium
             transition-colors lg:hidden
             ${filtersOpen
-                        ? "bg-brand-600 text-white border-brand-600"
-                        : "bg-white text-slate-700 border-border hover:bg-slate-50"
+                        ? "bg-primary-600 text-white border-primary-600"
+                        : "bg-white text-ink/75 border-border hover:bg-surface"
                     }`}
                 >
-                    <FiFilter className="h-4 w-4" />
+                    <Filter className="h-4 w-4" />
                     Filters
                     {activeFilterCount > 0 && (
                         <span className="rounded-full bg-white/20 px-1.5 text-xs font-bold">
@@ -540,44 +536,44 @@ export default function Marketplace() {
             {/* ── Results count + sort ─────────────────────────────────────────── */}
             {!loading && results && (
                 <div className="mb-4 flex items-center justify-between">
-                    <p className="text-sm text-slate-500">
-                        <span className="font-semibold text-slate-700">{totalItems}</span>{" "}
+                    <p className="text-sm text-ink/50">
+                        <span className="font-semibold text-ink/75">{totalItems}</span>{" "}
                         skill{totalItems !== 1 ? "s" : ""} found
                         {filters.keyword && (
-                            <> for <span className="font-medium text-slate-700">"{filters.keyword}"</span></>
+                            <> for <span className="font-medium text-ink/75">"{filters.keyword}"</span></>
                         )}
                     </p>
                     {/* Active filter chips */}
                     <div className="hidden sm:flex flex-wrap gap-1.5">
                         {filters.category && (
-                            <span className="flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                            <span className="flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-1 text-xs font-medium text-ink/60">
                 {filters.category}
-                                <button onClick={() => handleFilterChange("category", "")} className="hover:text-slate-900">
-                  <FiX className="h-3 w-3" />
+                                <button onClick={() => handleFilterChange("category", "")} className="hover:text-ink">
+                  <X className="h-3 w-3" />
                 </button>
               </span>
                         )}
                         {filters.proficiencyLevel && (
-                            <span className="flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                            <span className="flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-1 text-xs font-medium text-ink/60">
                 {filters.proficiencyLevel.charAt(0) + filters.proficiencyLevel.slice(1).toLowerCase()}
-                                <button onClick={() => handleFilterChange("proficiencyLevel", "")} className="hover:text-slate-900">
-                  <FiX className="h-3 w-3" />
+                                <button onClick={() => handleFilterChange("proficiencyLevel", "")} className="hover:text-ink">
+                  <X className="h-3 w-3" />
                 </button>
               </span>
                         )}
                         {filters.minExperience && (
-                            <span className="flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                            <span className="flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-1 text-xs font-medium text-ink/60">
                 {filters.minExperience}+ yrs exp
-                <button onClick={() => handleFilterChange("minExperience", "")} className="hover:text-slate-900">
-                  <FiX className="h-3 w-3" />
+                <button onClick={() => handleFilterChange("minExperience", "")} className="hover:text-ink">
+                  <X className="h-3 w-3" />
                 </button>
               </span>
                         )}
                         {filters.preferredMode && (
-                            <span className="flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                            <span className="flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-1 text-xs font-medium text-ink/60">
                 {filters.preferredMode.charAt(0) + filters.preferredMode.slice(1).toLowerCase()}
-                                <button onClick={() => handleFilterChange("preferredMode", "")} className="hover:text-slate-900">
-                  <FiX className="h-3 w-3" />
+                                <button onClick={() => handleFilterChange("preferredMode", "")} className="hover:text-ink">
+                  <X className="h-3 w-3" />
                 </button>
               </span>
                         )}
@@ -609,11 +605,11 @@ export default function Marketplace() {
                     ) : skills.length === 0 ? (
                         <div className="flex flex-col items-center justify-center rounded-xl
               border border-dashed border-border bg-white py-16 px-6 text-center">
-                            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 mb-4">
-                                <FiUsers className="h-6 w-6 text-slate-400" />
+                            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-50 mb-4">
+                                <Users className="h-6 w-6 text-ink/35" />
                             </div>
-                            <p className="font-semibold text-slate-700">No skills found</p>
-                            <p className="text-sm text-slate-400 mt-1 max-w-xs">
+                            <p className="font-semibold text-ink/75">No skills found</p>
+                            <p className="text-sm text-ink/35 mt-1 max-w-xs">
                                 {filters.keyword
                                     ? `No results for "${filters.keyword}". Try different keywords or remove some filters.`
                                     : "No skills match the selected filters. Try resetting them."}

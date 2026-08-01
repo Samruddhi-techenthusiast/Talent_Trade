@@ -1,10 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import {
-    FiMapPin, FiLinkedin, FiGithub, FiEdit2,
-    FiCheckCircle, FiClock, FiMonitor, FiStar,
-    FiArrowRight, FiRefreshCw, FiZap, FiBook,
-} from "react-icons/fi";
+import { MapPin, Link2, Pencil, CheckCircle2, Clock, Monitor, Star, ArrowRight, RefreshCw, Zap, BookOpen,  } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import AppLayout from "../components/shared/AppLayout";
 import ProfileImageUpload from "../components/ProfileImageUpload";
@@ -36,7 +32,7 @@ function Stars({ value, size = "sm" }) {
         <div className="flex items-center gap-0.5">
             {[1, 2, 3, 4, 5].map((i) => (
                 <svg key={i}
-                     className={`${dim} ${i <= Math.round(value) ? "text-amber-400" : "text-slate-200"}`}
+                     className={`${dim} ${i <= Math.round(value) ? "text-ember-400" : "text-border"}`}
                      fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                 </svg>
@@ -66,19 +62,19 @@ function getCompletion(profile) {
 
 function CompletionBar({ pct, checks }) {
     const [open, setOpen] = useState(false);
-    const color = pct >= 80 ? "bg-green-500" : pct >= 50 ? "bg-brand-500" : "bg-amber-500";
+    const color = pct >= 80 ? "bg-teal-500" : pct >= 50 ? "bg-primary-500" : "bg-ember-500";
     return (
         <Card className="mb-4">
             <button onClick={() => setOpen((v) => !v)} className="w-full text-left">
                 <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-slate-700">Profile completion</span>
-                    <span className="text-sm font-bold text-slate-900">{pct}%</span>
+                    <span className="text-sm font-medium text-ink/75">Profile completion</span>
+                    <span className="text-sm font-bold text-ink">{pct}%</span>
                 </div>
-                <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-primary-50 overflow-hidden">
                     <div className={`h-2 rounded-full transition-all duration-500 ${color}`}
                          style={{ width: `${pct}%` }} />
                 </div>
-                <p className="mt-1.5 text-xs text-slate-400">
+                <p className="mt-1.5 text-xs text-ink/35">
                     {pct === 100
                         ? "Your profile is complete."
                         : `${9 - checks.filter(c => c.done).length} items left — click to see what's missing.`}
@@ -88,8 +84,8 @@ function CompletionBar({ pct, checks }) {
                 <div className="mt-4 grid grid-cols-2 gap-2 pt-3 border-t border-border">
                     {checks.map((c) => (
                         <div key={c.label} className="flex items-center gap-2 text-xs">
-                            <FiCheckCircle className={`h-3.5 w-3.5 flex-shrink-0 ${c.done ? "text-green-500" : "text-slate-300"}`} />
-                            <span className={c.done ? "text-slate-700" : "text-slate-400"}>{c.label}</span>
+                            <CheckCircle2 className={`h-3.5 w-3.5 flex-shrink-0 ${c.done ? "text-teal-500" : "text-ink/25"}`} />
+                            <span className={c.done ? "text-ink/75" : "text-ink/35"}>{c.label}</span>
                         </div>
                     ))}
                 </div>
@@ -102,10 +98,10 @@ function CompletionBar({ pct, checks }) {
 
 function StatPill({ icon: Icon, label, value, color = "slate" }) {
     const colors = {
-        slate:  "bg-slate-50  text-slate-600",
-        amber:  "bg-amber-50  text-amber-700",
-        green:  "bg-green-50  text-green-700",
-        brand:  "bg-brand-50  text-brand-700",
+        slate:  "bg-surface  text-ink/60",
+        amber:  "bg-ember-50  text-ember-700",
+        green:  "bg-teal-50  text-teal-700",
+        brand:  "bg-primary-50  text-primary-700",
     };
     return (
         <div className={`flex items-center gap-2 rounded-xl px-4 py-3 ${colors[color]}`}>
@@ -123,8 +119,8 @@ function StatPill({ icon: Icon, label, value, color = "slate" }) {
 function SkillList({ skills, type }) {
     if (!skills || skills.length === 0) {
         return (
-            <div className="rounded-lg border border-dashed border-border p-4 text-center">
-                <p className="text-sm text-slate-400">
+            <div className="rounded-xl border border-dashed border-border p-4 text-center">
+                <p className="text-sm text-ink/35">
                     {type === "teach" ? "No teach skills added yet." : "No learn skills added yet."}
                 </p>
             </div>
@@ -134,20 +130,20 @@ function SkillList({ skills, type }) {
         <div className="grid gap-2 sm:grid-cols-2">
             {skills.map((s) => (
                 <div key={s.id}
-                     className="flex items-start gap-3 rounded-lg border border-border bg-slate-50/50 px-3 py-2.5">
+                     className="flex items-start gap-3 rounded-xl border border-border bg-surface/50 px-3 py-2.5">
                     {s.imageUrl ? (
                         <img src={s.imageUrl} alt={s.name}
-                             className="h-8 w-8 rounded-lg object-cover flex-shrink-0 mt-0.5" />
+                             className="h-8 w-8 rounded-xl object-cover flex-shrink-0 mt-0.5" />
                     ) : (
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white border border-border flex-shrink-0 mt-0.5">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white border border-border flex-shrink-0 mt-0.5">
                             {type === "teach"
-                                ? <FiZap className="h-3.5 w-3.5 text-brand-500" />
-                                : <FiBook className="h-3.5 w-3.5 text-purple-500" />
+                                ? <Zap className="h-3.5 w-3.5 text-primary-500" />
+                                : <BookOpen className="h-3.5 w-3.5 text-purple-500" />
                             }
                         </div>
                     )}
                     <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-slate-900 truncate">{s.name}</p>
+                        <p className="text-sm font-semibold text-ink truncate">{s.name}</p>
                         <div className="flex flex-wrap gap-1 mt-1">
                             {s.level && (
                                 <Badge variant={LEVEL_VARIANT[s.level] || "gray"} className="text-[10px] py-0">
@@ -155,10 +151,10 @@ function SkillList({ skills, type }) {
                                 </Badge>
                             )}
                             {s.category && (
-                                <span className="text-[10px] text-slate-400">{s.category}</span>
+                                <span className="text-[10px] text-ink/35">{s.category}</span>
                             )}
                             {s.experienceInYears != null && (
-                                <span className="text-[10px] text-slate-400">
+                                <span className="text-[10px] text-ink/35">
                   {s.experienceInYears} yr{s.experienceInYears !== 1 ? "s" : ""}
                 </span>
                             )}
@@ -263,12 +259,12 @@ function EditProfileModal({ isOpen, onClose, profile, onSaved }) {
     }
 
     const inputClass = (key) =>
-        `w-full rounded-lg border px-3.5 py-2.5 text-sm
-     focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-colors
+        `w-full rounded-xl border px-3.5 py-2.5 text-sm
+     focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-colors
      ${errors[key] ? "border-red-400 bg-red-50" : "border-border bg-white"}`;
 
     const charCount = (val, max) => (
-        <p className={`mt-1 text-xs text-right ${(val?.length || 0) > max ? "text-red-500" : "text-slate-400"}`}>
+        <p className={`mt-1 text-xs text-right ${(val?.length || 0) > max ? "text-red-500" : "text-ink/35"}`}>
             {val?.length || 0}/{max}
         </p>
     );
@@ -279,7 +275,7 @@ function EditProfileModal({ isOpen, onClose, profile, onSaved }) {
 
                 {/* Full name */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">
                         Full Name <span className="text-red-500">*</span>
                     </label>
                     <input value={form.fullName || ""} onChange={set("fullName")}
@@ -289,7 +285,7 @@ function EditProfileModal({ isOpen, onClose, profile, onSaved }) {
 
                 {/* Bio */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">Bio</label>
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">Bio</label>
                     <textarea value={form.bio || ""} onChange={set("bio")} rows={3}
                               placeholder="Tell others about yourself, your background, and what you're looking for…"
                               className={`${inputClass("bio")} resize-none`} />
@@ -301,7 +297,7 @@ function EditProfileModal({ isOpen, onClose, profile, onSaved }) {
 
                 {/* Location */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">Location</label>
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">Location</label>
                     <input value={form.location || ""} onChange={set("location")}
                            placeholder="e.g. Pune, Maharashtra" className={inputClass("location")} />
                     {errors.location && <p className="mt-1.5 text-xs text-red-500">{errors.location}</p>}
@@ -309,7 +305,7 @@ function EditProfileModal({ isOpen, onClose, profile, onSaved }) {
 
                 {/* Availability */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">Availability</label>
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">Availability</label>
                     <input value={form.availability || ""} onChange={set("availability")}
                            placeholder="e.g. Weekday evenings 7–10 PM IST, Weekends"
                            className={inputClass("availability")} />
@@ -321,7 +317,7 @@ function EditProfileModal({ isOpen, onClose, profile, onSaved }) {
 
                 {/* Preferred mode */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">
                         Preferred Learning Mode
                     </label>
                     <div className="flex gap-2">
@@ -331,10 +327,10 @@ function EditProfileModal({ isOpen, onClose, profile, onSaved }) {
                                         ...f,
                                         preferredMode: f.preferredMode === value ? "" : value,
                                     }))}
-                                    className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors
+                                    className={`flex-1 rounded-xl border px-3 py-2 text-sm font-medium transition-colors
                   ${form.preferredMode === value
-                                        ? "bg-brand-600 text-white border-brand-600"
-                                        : "bg-white text-slate-600 border-border hover:border-brand-400"
+                                        ? "bg-primary-600 text-white border-primary-600"
+                                        : "bg-white text-ink/60 border-border hover:border-primary-400"
                                     }`}
                             >
                                 {label}
@@ -345,7 +341,7 @@ function EditProfileModal({ isOpen, onClose, profile, onSaved }) {
 
                 {/* LinkedIn */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">LinkedIn URL</label>
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">LinkedIn URL</label>
                     <input value={form.linkedinUrl || ""} onChange={set("linkedinUrl")}
                            placeholder="https://linkedin.com/in/username" className={inputClass("linkedinUrl")} />
                     {errors.linkedinUrl && <p className="mt-1.5 text-xs text-red-500">{errors.linkedinUrl}</p>}
@@ -353,7 +349,7 @@ function EditProfileModal({ isOpen, onClose, profile, onSaved }) {
 
                 {/* GitHub */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">GitHub URL</label>
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">GitHub URL</label>
                     <input value={form.githubUrl || ""} onChange={set("githubUrl")}
                            placeholder="https://github.com/username" className={inputClass("githubUrl")} />
                     {errors.githubUrl && <p className="mt-1.5 text-xs text-red-500">{errors.githubUrl}</p>}
@@ -414,7 +410,7 @@ export default function Profile() {
     if (!profile) return (
         <AppLayout>
             <div className="flex flex-col items-center justify-center py-20 text-center">
-                <p className="font-semibold text-slate-700">Profile not found.</p>
+                <p className="font-semibold text-ink/75">Profile not found.</p>
                 <Button variant="secondary" size="sm" className="mt-4" onClick={() => navigate(-1)}>
                     Go back
                 </Button>
@@ -434,7 +430,7 @@ export default function Profile() {
             {/* ── Header card ───────────────────────────────────────────────────── */}
             <Card className="mb-4 p-0 overflow-hidden">
                 {/* Cover */}
-                <div className="h-28 bg-gradient-to-r from-brand-600 to-brand-700" />
+                <div className="h-28 bg-gradient-to-r from-primary-700 via-primary-800 to-ink" />
 
                 <div className="px-6 pb-6">
                     {/* Avatar row */}
@@ -454,7 +450,7 @@ export default function Profile() {
                                      className="h-20 w-20 rounded-full object-cover ring-4 ring-white" />
                             ) : (
                                 <div className="flex h-20 w-20 items-center justify-center rounded-full
-                  ring-4 ring-white bg-brand-100 text-brand-700 text-2xl font-bold">
+                  ring-4 ring-white bg-primary-100 text-primary-700 text-2xl font-bold">
                                     {profile.fullName?.charAt(0).toUpperCase()}
                                 </div>
                             )
@@ -463,13 +459,13 @@ export default function Profile() {
                         <div className="flex gap-2 pb-1">
                             {isOwnProfile && (
                                 <Button variant="secondary" size="sm" onClick={() => setEditOpen(true)}>
-                                    <FiEdit2 className="h-3.5 w-3.5" />
+                                    <Pencil className="h-3.5 w-3.5" />
                                     Edit Profile
                                 </Button>
                             )}
                             {!isOwnProfile && (
                                 <Button variant="primary" size="sm" onClick={() => setTradeOpen(true)}>
-                                    <FiArrowRight className="h-3.5 w-3.5" />
+                                    <ArrowRight className="h-3.5 w-3.5" />
                                     Request Trade
                                 </Button>
                             )}
@@ -477,28 +473,28 @@ export default function Profile() {
                     </div>
 
                     {/* Name + bio */}
-                    <h1 className="text-xl font-bold text-slate-900">{profile.fullName}</h1>
+                    <h1 className="text-xl font-bold text-ink">{profile.fullName}</h1>
                     {profile.bio && (
-                        <p className="text-slate-600 text-sm mt-1.5 max-w-xl leading-relaxed">{profile.bio}</p>
+                        <p className="text-ink/60 text-sm mt-1.5 max-w-xl leading-relaxed">{profile.bio}</p>
                     )}
 
                     {/* Meta row */}
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3">
                         {profile.location && (
-                            <span className="flex items-center gap-1.5 text-sm text-slate-500">
-                <FiMapPin className="h-3.5 w-3.5 text-slate-400" />
+                            <span className="flex items-center gap-1.5 text-sm text-ink/50">
+                <MapPin className="h-3.5 w-3.5 text-ink/35" />
                                 {profile.location}
               </span>
                         )}
                         {profile.availability && (
-                            <span className="flex items-center gap-1.5 text-sm text-slate-500">
-                <FiClock className="h-3.5 w-3.5 text-slate-400" />
+                            <span className="flex items-center gap-1.5 text-sm text-ink/50">
+                <Clock className="h-3.5 w-3.5 text-ink/35" />
                                 {profile.availability}
               </span>
                         )}
                         {profile.preferredMode && (
                             <Badge variant={MODE_VARIANT[profile.preferredMode] || "gray"}>
-                                <FiMonitor className="h-3 w-3 mr-1" />
+                                <Monitor className="h-3 w-3 mr-1" />
                                 {profile.preferredMode === "BOTH"
                                     ? "Online & Offline"
                                     : profile.preferredMode.charAt(0) + profile.preferredMode.slice(1).toLowerCase()}
@@ -506,14 +502,14 @@ export default function Profile() {
                         )}
                         {profile.linkedinUrl && (
                             <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer"
-                               className="flex items-center gap-1.5 text-sm text-brand-600 hover:underline">
-                                <FiLinkedin className="h-3.5 w-3.5" />LinkedIn
+                               className="flex items-center gap-1.5 text-sm text-primary-600 hover:underline">
+                                <Link2 className="h-3.5 w-3.5" />LinkedIn
                             </a>
                         )}
                         {profile.githubUrl && (
                             <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer"
-                               className="flex items-center gap-1.5 text-sm text-brand-600 hover:underline">
-                                <FiGithub className="h-3.5 w-3.5" />GitHub
+                               className="flex items-center gap-1.5 text-sm text-primary-600 hover:underline">
+                                <Link2 className="h-3.5 w-3.5" />GitHub
                             </a>
                         )}
                     </div>
@@ -521,7 +517,7 @@ export default function Profile() {
                     {/* Stats row */}
                     <div className="grid grid-cols-3 gap-3 mt-5">
                         <StatPill
-                            icon={FiStar}
+                            icon={Star}
                             label="Rating"
                             color="amber"
                             value={hasRating
@@ -529,13 +525,13 @@ export default function Profile() {
                                 : "No ratings yet"}
                         />
                         <StatPill
-                            icon={FiRefreshCw}
+                            icon={RefreshCw}
                             label="Completed Trades"
                             color="green"
                             value={profile.completedTradesCount ?? 0}
                         />
                         <StatPill
-                            icon={FiZap}
+                            icon={Zap}
                             label="Skills Offered"
                             color="brand"
                             value={profile.teachSkills?.length ?? 0}
@@ -549,23 +545,23 @@ export default function Profile() {
                 <Card className="mb-4">
                     <div className="flex items-center gap-4">
                         <div className="text-center flex-shrink-0">
-                            <p className="text-3xl font-bold text-slate-900">
+                            <p className="text-3xl font-bold text-ink">
                                 {profile.averageRating.toFixed(1)}
                             </p>
                             <Stars value={profile.averageRating} size="lg" />
-                            <p className="text-xs text-slate-400 mt-1">
+                            <p className="text-xs text-ink/35 mt-1">
                                 {profile.totalRatings} review{profile.totalRatings !== 1 ? "s" : ""}
                             </p>
                         </div>
                         <div className="flex-1 space-y-1.5">
                             {[5, 4, 3, 2, 1].map((star) => (
                                 <div key={star} className="flex items-center gap-2">
-                                    <span className="text-xs text-slate-500 w-2">{star}</span>
-                                    <svg className="h-3 w-3 text-amber-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                    <span className="text-xs text-ink/50 w-2">{star}</span>
+                                    <svg className="h-3 w-3 text-ember-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                         <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                                     </svg>
-                                    <div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                                        <div className="h-1.5 rounded-full bg-amber-400"
+                                    <div className="flex-1 h-1.5 rounded-full bg-primary-50 overflow-hidden">
+                                        <div className="h-1.5 rounded-full bg-ember-400"
                                              style={{ width: "0%" }} />
                                     </div>
                                 </div>
@@ -578,11 +574,11 @@ export default function Profile() {
             {/* ── Teach skills ───────────────────────────────────────────────────── */}
             <Card className="mb-4">
                 <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-600">
-                        <FiZap className="h-3.5 w-3.5 text-white" />
+                    <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary-600">
+                        <Zap className="h-3.5 w-3.5 text-white" />
                     </div>
-                    <h2 className="text-sm font-semibold text-slate-900">Skills I Can Teach</h2>
-                    <span className="text-xs text-slate-400">({profile.teachSkills?.length ?? 0})</span>
+                    <h2 className="text-sm font-semibold text-ink">Skills I Can Teach</h2>
+                    <span className="text-xs text-ink/35">({profile.teachSkills?.length ?? 0})</span>
                 </div>
                 <SkillList skills={profile.teachSkills} type="teach" />
             </Card>
@@ -590,11 +586,11 @@ export default function Profile() {
             {/* ── Learn skills ───────────────────────────────────────────────────── */}
             <Card>
                 <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-6 w-6 items-center justify-center rounded-md bg-purple-600">
-                        <FiBook className="h-3.5 w-3.5 text-white" />
+                    <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-purple-600">
+                        <BookOpen className="h-3.5 w-3.5 text-white" />
                     </div>
-                    <h2 className="text-sm font-semibold text-slate-900">Skills I Want to Learn</h2>
-                    <span className="text-xs text-slate-400">({profile.learnSkills?.length ?? 0})</span>
+                    <h2 className="text-sm font-semibold text-ink">Skills I Want to Learn</h2>
+                    <span className="text-xs text-ink/35">({profile.learnSkills?.length ?? 0})</span>
                 </div>
                 <SkillList skills={profile.learnSkills} type="learn" />
             </Card>

@@ -1,29 +1,16 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import {
-    FiGrid,
-    FiUsers,
-    FiZap,
-    FiRefreshCw,
-    FiBarChart2,
-    FiActivity,
-    FiBell,
-    FiSettings,
-    FiLogOut,
-    FiMenu,
-    FiX,
-    FiShield,
-} from "react-icons/fi";
+import { LayoutGrid, Users, Zap, RefreshCw, BarChart3, Activity, Bell, Settings, LogOut, Menu, X, Shield,  } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Avatar from "../ui/Avatar";
 
 const ADMIN_NAV = [
-    { to: "/admin",          label: "Dashboard",   Icon: FiGrid,      end: true },
-    { to: "/admin/users",    label: "Users",       Icon: FiUsers             },
-    { to: "/admin/skills",   label: "Skills",      Icon: FiZap               },
-    { to: "/admin/trades",   label: "Trades",      Icon: FiRefreshCw         },
-    { to: "/admin/reviews",  label: "Reports",     Icon: FiBarChart2         },
-    { to: "/admin/reviews",  label: "Reviews",     Icon: FiActivity          },
+    { to: "/admin",          label: "Dashboard",   Icon: LayoutGrid,      end: true },
+    { to: "/admin/users",    label: "Users",       Icon: Users             },
+    { to: "/admin/skills",   label: "Skills",      Icon: Zap               },
+    { to: "/admin/trades",   label: "Trades",      Icon: RefreshCw         },
+    { to: "/admin/reviews",  label: "Reports",     Icon: BarChart3         },
+    { to: "/admin/reviews",  label: "Reviews",     Icon: Activity          },
 ];
 
 export default function AdminLayout({ children }) {
@@ -55,8 +42,8 @@ export default function AdminLayout({ children }) {
             >
                 {/* Brand */}
                 <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5 flex-shrink-0">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-500">
-                        <FiShield className="h-4 w-4 text-white" />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-500">
+                        <Shield className="h-4 w-4 text-white" />
                     </div>
                     <div>
                         <p className="text-sm font-bold text-white tracking-tight">Talent Trade</p>
@@ -65,10 +52,10 @@ export default function AdminLayout({ children }) {
                         </p>
                     </div>
                     <button
-                        className="ml-auto rounded-lg p-1 text-white/40 hover:text-white lg:hidden"
+                        className="ml-auto rounded-xl p-1 text-white/40 hover:text-white lg:hidden"
                         onClick={() => setSidebarOpen(false)}
                     >
-                        <FiX className="h-4 w-4" />
+                        <X className="h-4 w-4" />
                     </button>
                 </div>
 
@@ -85,7 +72,7 @@ export default function AdminLayout({ children }) {
                             end={end}
                             onClick={() => setSidebarOpen(false)}
                             className={({ isActive }) =>
-                                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium
+                                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium
                  transition-colors group
                  ${isActive
                                     ? "bg-accent-600 text-white"
@@ -111,11 +98,11 @@ export default function AdminLayout({ children }) {
                         </p>
                         <button
                             onClick={() => {/* settings placeholder */}}
-                            className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm
+                            className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
                 font-medium text-admin-sidebar-text hover:bg-white/10 hover:text-white
                 transition-colors group"
                         >
-                            <FiSettings className="h-4 w-4 text-white/50 group-hover:text-white" />
+                            <Settings className="h-4 w-4 text-white/50 group-hover:text-white" />
                             Settings
                         </button>
                     </div>
@@ -134,11 +121,11 @@ export default function AdminLayout({ children }) {
                         <button
                             onClick={handleLogout}
                             title="Sign out"
-                            className="flex-shrink-0 rounded-lg p-1.5 text-white/40 hover:text-red-400
+                            className="flex-shrink-0 rounded-xl p-1.5 text-white/40 hover:text-red-400
                 hover:bg-red-500/10 transition-colors"
                             aria-label="Sign out"
                         >
-                            <FiLogOut className="h-4 w-4" />
+                            <LogOut className="h-4 w-4" />
                         </button>
                     </div>
                 </div>
@@ -153,16 +140,16 @@ export default function AdminLayout({ children }) {
 
                     {/* Mobile menu trigger */}
                     <button
-                        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
+                        className="rounded-xl p-2 text-ink/50 hover:bg-primary-50 lg:hidden"
                         onClick={() => setSidebarOpen(true)}
                         aria-label="Open admin menu"
                     >
-                        <FiMenu className="h-5 w-5" />
+                        <Menu className="h-5 w-5" />
                     </button>
 
                     {/* Page context breadcrumb */}
                     <div className="hidden lg:flex items-center gap-2">
-                        <FiShield className="h-4 w-4 text-accent-600" />
+                        <Shield className="h-4 w-4 text-accent-600" />
                         <span className="text-sm font-semibold text-accent-700">Admin Console</span>
                     </div>
 
@@ -170,18 +157,18 @@ export default function AdminLayout({ children }) {
                     <div className="flex items-center gap-3 ml-auto">
                         <div className="flex items-center gap-2 rounded-xl bg-accent-50 border
               border-accent-200 px-3 py-1.5">
-                            <FiShield className="h-3.5 w-3.5 text-accent-600" />
+                            <Shield className="h-3.5 w-3.5 text-accent-600" />
                             <span className="text-xs font-semibold text-accent-700">
                 {user?.fullName}
               </span>
                         </div>
                         <button
                             onClick={handleLogout}
-                            className="flex items-center gap-1.5 rounded-lg border border-border
-                px-3 py-1.5 text-sm text-slate-600 hover:bg-red-50 hover:text-red-600
+                            className="flex items-center gap-1.5 rounded-xl border border-border
+                px-3 py-1.5 text-sm text-ink/60 hover:bg-red-50 hover:text-red-600
                 hover:border-red-200 transition-colors"
                         >
-                            <FiLogOut className="h-3.5 w-3.5" />
+                            <LogOut className="h-3.5 w-3.5" />
                             Sign out
                         </button>
                     </div>

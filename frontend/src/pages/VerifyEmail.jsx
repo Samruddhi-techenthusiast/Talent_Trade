@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { FiCheckCircle, FiXCircle, FiLoader, FiMail } from "react-icons/fi";
+import { CheckCircle2, XCircle, Loader2, Mail } from "lucide-react";
 import axiosInstance from "../services/axiosInstance";
 
 /**
@@ -46,10 +46,10 @@ export default function VerifyEmail() {
 
                 {/* Logo */}
                 <div className="text-center mb-8">
-                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-white font-bold text-xl mb-4">
+                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary-600 text-white font-bold text-xl mb-4">
                         TT
                     </div>
-                    <h1 className="text-2xl font-bold text-slate-900">Talent Trade</h1>
+                    <h1 className="text-2xl font-bold text-ink">Talent Trade</h1>
                 </div>
 
                 <div className="rounded-2xl border border-border bg-white p-8 shadow-sm text-center">
@@ -58,12 +58,12 @@ export default function VerifyEmail() {
                     {status === "loading" && (
                         <>
                             <div className="flex justify-center mb-4">
-                                <FiLoader className="h-12 w-12 text-brand-600 animate-spin" />
+                                <Loader2 className="h-12 w-12 text-primary-600 animate-spin" />
                             </div>
-                            <h2 className="text-xl font-semibold text-slate-900 mb-2">
+                            <h2 className="text-xl font-semibold text-ink mb-2">
                                 Verifying your email
                             </h2>
-                            <p className="text-slate-500 text-sm">Please wait a moment...</p>
+                            <p className="text-ink/50 text-sm">Please wait a moment...</p>
                         </>
                     )}
 
@@ -71,17 +71,17 @@ export default function VerifyEmail() {
                     {status === "success" && (
                         <>
                             <div className="flex justify-center mb-4">
-                                <FiCheckCircle className="h-12 w-12 text-green-500" />
+                                <CheckCircle2 className="h-12 w-12 text-teal-500" />
                             </div>
-                            <h2 className="text-xl font-semibold text-slate-900 mb-2">
+                            <h2 className="text-xl font-semibold text-ink mb-2">
                                 Email verified
                             </h2>
-                            <p className="text-slate-500 text-sm mb-6">{message}</p>
+                            <p className="text-ink/50 text-sm mb-6">{message}</p>
                             <Link
                                 to="/login"
-                                className="inline-flex items-center justify-center w-full rounded-lg
-                  bg-brand-600 text-white px-4 py-2.5 text-sm font-semibold
-                  hover:bg-brand-700 transition-colors"
+                                className="inline-flex items-center justify-center w-full rounded-xl
+                  bg-primary-600 text-white px-4 py-2.5 text-sm font-semibold
+                  hover:bg-primary-700 transition-colors"
                             >
                                 Continue to Login
                             </Link>
@@ -92,26 +92,26 @@ export default function VerifyEmail() {
                     {status === "error" && (
                         <>
                             <div className="flex justify-center mb-4">
-                                <FiXCircle className="h-12 w-12 text-red-500" />
+                                <XCircle className="h-12 w-12 text-red-500" />
                             </div>
-                            <h2 className="text-xl font-semibold text-slate-900 mb-2">
+                            <h2 className="text-xl font-semibold text-ink mb-2">
                                 Verification failed
                             </h2>
-                            <p className="text-slate-500 text-sm mb-6">{message}</p>
+                            <p className="text-ink/50 text-sm mb-6">{message}</p>
                             <div className="space-y-3">
                                 <Link
                                     to="/resend-verification"
-                                    className="inline-flex items-center justify-center w-full rounded-lg
-                    bg-brand-600 text-white px-4 py-2.5 text-sm font-semibold
-                    hover:bg-brand-700 transition-colors"
+                                    className="inline-flex items-center justify-center w-full rounded-xl
+                    bg-primary-600 text-white px-4 py-2.5 text-sm font-semibold
+                    hover:bg-primary-700 transition-colors"
                                 >
                                     Request a new verification email
                                 </Link>
                                 <Link
                                     to="/login"
-                                    className="inline-flex items-center justify-center w-full rounded-lg
-                    border border-border text-slate-700 px-4 py-2.5 text-sm font-medium
-                    hover:bg-slate-50 transition-colors"
+                                    className="inline-flex items-center justify-center w-full rounded-xl
+                    border border-border text-ink/75 px-4 py-2.5 text-sm font-medium
+                    hover:bg-surface transition-colors"
                                 >
                                     Back to Login
                                 </Link>
@@ -123,20 +123,20 @@ export default function VerifyEmail() {
                     {status === "no-token" && (
                         <>
                             <div className="flex justify-center mb-4">
-                                <FiMail className="h-12 w-12 text-slate-400" />
+                                <Mail className="h-12 w-12 text-ink/35" />
                             </div>
-                            <h2 className="text-xl font-semibold text-slate-900 mb-2">
+                            <h2 className="text-xl font-semibold text-ink mb-2">
                                 No verification token
                             </h2>
-                            <p className="text-slate-500 text-sm mb-6">
+                            <p className="text-ink/50 text-sm mb-6">
                                 This page requires a verification token. Please click the link
                                 in your verification email.
                             </p>
                             <Link
                                 to="/login"
-                                className="inline-flex items-center justify-center w-full rounded-lg
-                  border border-border text-slate-700 px-4 py-2.5 text-sm font-medium
-                  hover:bg-slate-50 transition-colors"
+                                className="inline-flex items-center justify-center w-full rounded-xl
+                  border border-border text-ink/75 px-4 py-2.5 text-sm font-medium
+                  hover:bg-surface transition-colors"
                             >
                                 Back to Login
                             </Link>

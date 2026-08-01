@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FiSearch, FiMapPin, FiUser } from "react-icons/fi";
+import { Search as SearchIcon, MapPin, User } from "lucide-react";
 import AppLayout from "../components/shared/AppLayout";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
@@ -19,7 +19,7 @@ function SkillResult({ skill }) {
       <Card hover className="flex items-start gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1.5">
-            <p className="font-semibold text-slate-900 text-sm">{skill.skillName}</p>
+            <p className="font-semibold text-ink text-sm">{skill.skillName}</p>
             {skill.proficiencyLevel && (
                 <Badge variant={LEVEL_VARIANT[skill.proficiencyLevel] || "gray"}>
                   {skill.proficiencyLevel.charAt(0) + skill.proficiencyLevel.slice(1).toLowerCase()}
@@ -28,13 +28,13 @@ function SkillResult({ skill }) {
             {skill.category && <Badge variant="gray">{skill.category}</Badge>}
           </div>
           {skill.description && (
-              <p className="text-xs text-slate-500 mb-2 line-clamp-2">{skill.description}</p>
+              <p className="text-xs text-ink/50 mb-2 line-clamp-2">{skill.description}</p>
           )}
           <div className="flex items-center gap-2 mt-2">
             <Avatar name={skill.ownerName} size="sm" />
-            <span className="text-sm text-slate-700 font-medium">{skill.ownerName}</span>
+            <span className="text-sm text-ink/75 font-medium">{skill.ownerName}</span>
             {skill.ownerRating != null && (
-                <span className="text-xs text-amber-600 font-medium">
+                <span className="text-xs text-ember-600 font-medium">
               {Number(skill.ownerRating).toFixed(1)} ★
             </span>
             )}
@@ -50,19 +50,19 @@ function UserResult({ user }) {
       <Card hover className="flex items-start gap-4">
         <Avatar name={user.fullName} size="md" />
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-slate-900 text-sm">{user.fullName}</p>
+          <p className="font-semibold text-ink text-sm">{user.fullName}</p>
           {user.location && (
-              <p className="flex items-center gap-1 text-xs text-slate-400 mt-0.5">
-                <FiMapPin className="h-3 w-3" />
+              <p className="flex items-center gap-1 text-xs text-ink/35 mt-0.5">
+                <MapPin className="h-3 w-3" />
                 {user.location}
               </p>
           )}
           <div className="flex items-center gap-4 mt-2">
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-ink/50">
             {user.skillsCount} skill{user.skillsCount !== 1 ? "s" : ""}
           </span>
             {user.averageRating != null && (
-                <span className="text-xs text-amber-600 font-medium">
+                <span className="text-xs text-ember-600 font-medium">
               {Number(user.averageRating).toFixed(1)} ★
             </span>
             )}
@@ -124,20 +124,20 @@ export default function Search() {
       <AppLayout>
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-xl font-bold text-slate-900">Search</h1>
-          <p className="mt-0.5 text-sm text-slate-500">Find skills and people to trade with</p>
+          <h1 className="text-xl font-bold text-ink">Search</h1>
+          <p className="mt-0.5 text-sm text-ink/50">Find skills and people to trade with</p>
         </div>
 
         {/* Tab switcher */}
-        <div className="flex gap-1 rounded-xl bg-slate-100 p-1 mb-5 w-fit">
+        <div className="flex gap-1 rounded-xl bg-primary-50 p-1 mb-5 w-fit">
           {TABS.map((t) => (
               <button
                   key={t}
                   onClick={() => switchTab(t)}
-                  className={`rounded-lg px-5 py-1.5 text-sm font-medium transition-colors
+                  className={`rounded-xl px-5 py-1.5 text-sm font-medium transition-colors
               ${tab === t
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-500 hover:text-slate-700"
+                      ? "bg-white text-ink shadow-sm"
+                      : "text-ink/50 hover:text-ink/75"
                   }`}
               >
                 {t}
@@ -151,7 +151,7 @@ export default function Search() {
             {/* Query input */}
             <div className="relative">
               <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                <FiSearch className="h-4 w-4 text-slate-400" />
+                <SearchIcon className="h-4 w-4 text-ink/35" />
               </div>
               <input
                   type="search"
@@ -162,10 +162,10 @@ export default function Search() {
                         ? "Search by skill name or description…"
                         : "Search by person's name…"
                   }
-                  className="w-full rounded-lg border border-border bg-slate-50 py-2.5 pl-10 pr-4
-                text-sm text-slate-900 placeholder:text-slate-400
-                focus:outline-none focus:ring-2 focus:ring-brand-500/30
-                focus:border-brand-500 focus:bg-white transition-colors"
+                  className="w-full rounded-xl border border-border bg-surface py-2.5 pl-10 pr-4
+                text-sm text-ink placeholder:text-ink/35
+                focus:outline-none focus:ring-2 focus:ring-primary-500/30
+                focus:border-primary-500 focus:bg-white transition-colors"
               />
             </div>
 
@@ -173,26 +173,26 @@ export default function Search() {
             {tab === "Skills" && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-500 uppercase tracking-wide">
+                    <label className="mb-1.5 block text-xs font-medium text-ink/50 uppercase tracking-wide">
                       Category
                     </label>
                     <input
                         value={filters.category}
                         onChange={setFilter("category")}
                         placeholder="e.g. Programming, Design"
-                        className="w-full rounded-lg border border-border px-3.5 py-2 text-sm
-                    focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                        className="w-full rounded-xl border border-border px-3.5 py-2 text-sm
+                    focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-500 uppercase tracking-wide">
+                    <label className="mb-1.5 block text-xs font-medium text-ink/50 uppercase tracking-wide">
                       Level
                     </label>
                     <select
                         value={filters.proficiencyLevel}
                         onChange={setFilter("proficiencyLevel")}
-                        className="w-full rounded-lg border border-border px-3.5 py-2 text-sm
-                    bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                        className="w-full rounded-xl border border-border px-3.5 py-2 text-sm
+                    bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                     >
                       <option value="">Any level</option>
                       {LEVELS.map((l) => (
@@ -209,26 +209,26 @@ export default function Search() {
             {tab === "People" && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-500 uppercase tracking-wide">
+                    <label className="mb-1.5 block text-xs font-medium text-ink/50 uppercase tracking-wide">
                       Location
                     </label>
                     <input
                         value={filters.location}
                         onChange={setFilter("location")}
                         placeholder="e.g. Pune, Mumbai"
-                        className="w-full rounded-lg border border-border px-3.5 py-2 text-sm
-                    focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                        className="w-full rounded-xl border border-border px-3.5 py-2 text-sm
+                    focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-500 uppercase tracking-wide">
+                    <label className="mb-1.5 block text-xs font-medium text-ink/50 uppercase tracking-wide">
                       Min Rating
                     </label>
                     <select
                         value={filters.minRating}
                         onChange={setFilter("minRating")}
-                        className="w-full rounded-lg border border-border px-3.5 py-2 text-sm
-                    bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                        className="w-full rounded-xl border border-border px-3.5 py-2 text-sm
+                    bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                     >
                       <option value="">Any rating</option>
                       {[5, 4, 3, 2, 1].map((n) => (
@@ -240,7 +240,7 @@ export default function Search() {
             )}
 
             <Button type="submit" variant="primary" fullWidth loading={loading}>
-              <FiSearch className="h-3.5 w-3.5" />
+              <SearchIcon className="h-3.5 w-3.5" />
               Search {tab}
             </Button>
           </form>
@@ -251,22 +251,22 @@ export default function Search() {
 
         {results && !loading && (
             <div>
-              <p className="text-sm text-slate-500 mb-4">
-                <span className="font-semibold text-slate-700">{results.total}</span>{" "}
+              <p className="text-sm text-ink/50 mb-4">
+                <span className="font-semibold text-ink/75">{results.total}</span>{" "}
                 result{results.total !== 1 ? "s" : ""} found
               </p>
 
               {results.data.length === 0 ? (
                   <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-white py-12 px-6 text-center">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 mb-3">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 mb-3">
                       {tab === "Skills" ? (
-                          <FiSearch className="h-5 w-5 text-slate-400" />
+                          <SearchIcon className="h-5 w-5 text-ink/35" />
                       ) : (
-                          <FiUser className="h-5 w-5 text-slate-400" />
+                          <User className="h-5 w-5 text-ink/35" />
                       )}
                     </div>
-                    <p className="font-medium text-slate-700 text-sm">No results found</p>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="font-medium text-ink/75 text-sm">No results found</p>
+                    <p className="text-xs text-ink/35 mt-1">
                       Try different keywords or remove some filters.
                     </p>
                   </div>

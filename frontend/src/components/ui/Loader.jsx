@@ -1,19 +1,19 @@
 // ── Spinner ───────────────────────────────────────────────────────────────────
 export function Spinner({ className = "" }) {
   return (
-      <div
-          className={`animate-spin rounded-full border-2 border-brand-200 border-t-brand-600
+    <div
+      className={`animate-spin rounded-full border-2 border-primary-200 border-t-primary-600
         h-5 w-5 ${className}`}
-      />
+    />
   );
 }
 
 // ── Full-page centred loader ───────────────────────────────────────────────────
 export function PageLoader() {
   return (
-      <div className="flex h-64 items-center justify-center">
-        <Spinner className="h-8 w-8" />
-      </div>
+    <div className="flex h-64 items-center justify-center">
+      <Spinner className="h-8 w-8" />
+    </div>
   );
 }
 
@@ -27,9 +27,9 @@ export function PageLoader() {
  */
 export function Skeleton({ className = "" }) {
   return (
-      <div
-          className={`animate-pulse rounded-lg bg-slate-100 ${className}`}
-          aria-hidden="true"
-      />
+    <div
+      className={`animate-pulse rounded-lg bg-gradient-to-r from-primary-50 via-primary-100/70 to-primary-50 bg-[length:200%_100%] animate-shimmer ${className}`}
+      aria-hidden="true"
+    />
   );
 }

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { FiZap, FiBook, FiPlus, FiX } from "react-icons/fi";
+import { Zap, BookOpen, Plus, X } from "lucide-react";
 import AppLayout from "../components/shared/AppLayout";
 import SkillCard from "../components/shared/SkillCard";
 import Button from "../components/ui/Button";
@@ -22,17 +22,17 @@ function SkillSection({ title, icon: Icon, iconColor, skills, onEdit, onDelete, 
   return (
       <div>
         <div className="mb-3 flex items-center gap-2">
-          <div className={`flex h-7 w-7 items-center justify-center rounded-lg ${iconColor}`}>
+          <div className={`flex h-7 w-7 items-center justify-center rounded-xl ${iconColor}`}>
             <Icon className="h-3.5 w-3.5 text-white" />
           </div>
-          <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-          <span className="ml-1 text-xs text-slate-400">({skills.length})</span>
+          <h2 className="text-sm font-semibold text-ink">{title}</h2>
+          <span className="ml-1 text-xs text-ink/35">({skills.length})</span>
         </div>
 
         {skills.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border bg-white py-8 px-6 text-center">
-              <Icon className="mx-auto h-6 w-6 text-slate-300 mb-2" />
-              <p className="text-sm text-slate-400">No {title.toLowerCase()} added yet.</p>
+              <Icon className="mx-auto h-6 w-6 text-ink/25 mb-2" />
+              <p className="text-sm text-ink/35">No {title.toLowerCase()} added yet.</p>
             </div>
         ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -58,7 +58,7 @@ function SkillsSkeleton() {
         {[1, 2].map((section) => (
             <div key={section}>
               <div className="flex items-center gap-2 mb-3">
-                <Skeleton className="h-7 w-7 rounded-lg" />
+                <Skeleton className="h-7 w-7 rounded-xl" />
                 <Skeleton className="h-4 w-32" />
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -162,13 +162,13 @@ export default function Skills() {
         {/* Page header */}
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold text-slate-900">My Skills</h1>
-            <p className="mt-0.5 text-sm text-slate-500">
+            <h1 className="text-xl font-bold text-ink">My Skills</h1>
+            <p className="mt-0.5 text-sm text-ink/50">
               {skills.length} skill{skills.length !== 1 ? "s" : ""} registered
             </p>
           </div>
           <Button variant="primary" onClick={openAdd}>
-            <FiPlus className="h-4 w-4" />
+            <Plus className="h-4 w-4" />
             Add Skill
           </Button>
         </div>
@@ -180,8 +180,8 @@ export default function Skills() {
             <div className="space-y-8">
               <SkillSection
                   title="Skills I Can Teach"
-                  icon={FiZap}
-                  iconColor="bg-brand-600"
+                  icon={Zap}
+                  iconColor="bg-primary-600"
                   skills={teachSkills}
                   onEdit={openEdit}
                   onDelete={handleDelete}
@@ -189,7 +189,7 @@ export default function Skills() {
               />
               <SkillSection
                   title="Skills I Want to Learn"
-                  icon={FiBook}
+                  icon={BookOpen}
                   iconColor="bg-purple-600"
                   skills={learnSkills}
                   onEdit={openEdit}
@@ -208,51 +208,51 @@ export default function Skills() {
           <div className="space-y-4">
             {/* Name */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-ink/75">
                 Skill Name <span className="text-red-500">*</span>
               </label>
               <input
                   value={form.name}
                   onChange={set("name")}
                   placeholder="e.g. React, Guitar, Photography"
-                  className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-                focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                  className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+                focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
               />
             </div>
 
             {/* Category */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Category</label>
+              <label className="mb-1.5 block text-sm font-medium text-ink/75">Category</label>
               <input
                   value={form.category}
                   onChange={set("category")}
                   placeholder="e.g. Programming, Music, Design"
-                  className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-                focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                  className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+                focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
               />
             </div>
 
             {/* Type + Level */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">Type</label>
+                <label className="mb-1.5 block text-sm font-medium text-ink/75">Type</label>
                 <select
                     value={form.skillType}
                     onChange={set("skillType")}
-                    className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-                  bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                    className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+                  bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                 >
                   <option value="TEACH">I Can Teach</option>
                   <option value="LEARN">I Want to Learn</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">Level</label>
+                <label className="mb-1.5 block text-sm font-medium text-ink/75">Level</label>
                 <select
                     value={form.level}
                     onChange={set("level")}
-                    className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-                  bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                    className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+                  bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                 >
                   <option value="BEGINNER">Beginner</option>
                   <option value="INTERMEDIATE">Intermediate</option>
@@ -263,7 +263,7 @@ export default function Skills() {
 
             {/* Experience */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-ink/75">
                 Years of Experience
               </label>
               <input
@@ -274,8 +274,8 @@ export default function Skills() {
                   onChange={(e) =>
                       setForm((f) => ({ ...f, experienceInYears: parseInt(e.target.value) || 0 }))
                   }
-                  className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-                focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                  className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+                focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
               />
             </div>
 

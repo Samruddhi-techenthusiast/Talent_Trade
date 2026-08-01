@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { FiAward, FiMessageCircle, FiThumbsUp, FiStar } from "react-icons/fi";
+import { Award, MessageCircle, ThumbsUp, Star } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import AppLayout from "../components/shared/AppLayout";
 import Card from "../components/ui/Card";
@@ -15,7 +15,7 @@ function Stars({ value, size = "sm" }) {
         <div className="flex items-center gap-0.5">
             {[1, 2, 3, 4, 5].map((i) => (
                 <svg key={i}
-                     className={`${dim} ${i <= Math.round(value) ? "text-amber-400" : "text-slate-200"}`}
+                     className={`${dim} ${i <= Math.round(value) ? "text-ember-400" : "text-border"}`}
                      fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                 </svg>
@@ -29,10 +29,10 @@ function DimensionRating({ label, value }) {
     if (value == null) return null;
     return (
         <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-500">{label}</span>
+            <span className="text-xs text-ink/50">{label}</span>
             <div className="flex items-center gap-1.5">
                 <Stars value={value} />
-                <span className="text-xs font-medium text-slate-600 tabular-nums">{value}/5</span>
+                <span className="text-xs font-medium text-ink/60 tabular-nums">{value}/5</span>
             </div>
         </div>
     );
@@ -83,10 +83,10 @@ function ReviewCard({ rating }) {
 
                     {/* Header row */}
                     <div className="flex items-center justify-between gap-2 flex-wrap mb-1.5">
-                        <p className="text-sm font-semibold text-slate-900">{rating.raterUserName}</p>
+                        <p className="text-sm font-semibold text-ink">{rating.raterUserName}</p>
                         <div className="flex items-center gap-2">
                             <Stars value={rating.stars} />
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-ink/35">
                 {rating.createdAt ? new Date(rating.createdAt).toLocaleDateString() : ""}
               </span>
                         </div>
@@ -94,7 +94,7 @@ function ReviewCard({ rating }) {
 
                     {/* Dimension ratings */}
                     {hasDimensions && (
-                        <div className="mb-3 space-y-1 rounded-lg bg-slate-50 border border-border px-3 py-2">
+                        <div className="mb-3 space-y-1 rounded-xl bg-surface border border-border px-3 py-2">
                             <DimensionRating label="Communication" value={rating.communication} />
                             <DimensionRating label="Knowledge"     value={rating.knowledge}     />
                         </div>
@@ -103,14 +103,14 @@ function ReviewCard({ rating }) {
                     {/* Would recommend badge */}
                     {rating.wouldRecommend === true && (
                         <div className="flex items-center gap-1.5 mb-2">
-                            <FiThumbsUp className="h-3.5 w-3.5 text-green-600" />
-                            <span className="text-xs font-medium text-green-700">Would recommend</span>
+                            <ThumbsUp className="h-3.5 w-3.5 text-teal-600" />
+                            <span className="text-xs font-medium text-teal-700">Would recommend</span>
                         </div>
                     )}
 
                     {/* Comment */}
                     {rating.comment && (
-                        <p className="text-sm text-slate-600 leading-relaxed">"{rating.comment}"</p>
+                        <p className="text-sm text-ink/60 leading-relaxed">"{rating.comment}"</p>
                     )}
                 </div>
             </div>
@@ -153,8 +153,8 @@ export default function Ratings() {
     return (
         <AppLayout>
             <div className="mb-5">
-                <h1 className="text-xl font-bold text-slate-900">Ratings & Reviews</h1>
-                <p className="mt-0.5 text-sm text-slate-500">Feedback from your trade partners</p>
+                <h1 className="text-xl font-bold text-ink">Ratings & Reviews</h1>
+                <p className="mt-0.5 text-sm text-ink/50">Feedback from your trade partners</p>
             </div>
 
             {loading ? (
@@ -167,13 +167,13 @@ export default function Ratings() {
 
                             {/* Overall score */}
                             <div className="text-center flex-shrink-0 sm:border-r sm:border-border sm:pr-6">
-                                <p className="text-5xl font-bold text-slate-900 tabular-nums">
+                                <p className="text-5xl font-bold text-ink tabular-nums">
                                     {avgData?.totalRatings > 0
                                         ? avgData.averageRating.toFixed(1)
                                         : "—"}
                                 </p>
                                 <Stars value={avgData?.averageRating || 0} size="lg" />
-                                <p className="text-xs text-slate-400 mt-1">
+                                <p className="text-xs text-ink/35 mt-1">
                                     {avgData?.totalRatings || 0} review{avgData?.totalRatings !== 1 ? "s" : ""}
                                 </p>
                             </div>
@@ -184,15 +184,15 @@ export default function Ratings() {
                                     const pct = ratings.length > 0 ? (count / ratings.length) * 100 : 0;
                                     return (
                                         <div key={star} className="flex items-center gap-2.5">
-                                            <span className="text-xs text-slate-500 w-3 text-right">{star}</span>
-                                            <svg className="h-3 w-3 text-amber-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <span className="text-xs text-ink/50 w-3 text-right">{star}</span>
+                                            <svg className="h-3 w-3 text-ember-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                                             </svg>
-                                            <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
-                                                <div className="h-2 rounded-full bg-amber-400 transition-all duration-500"
+                                            <div className="flex-1 h-2 rounded-full bg-primary-50 overflow-hidden">
+                                                <div className="h-2 rounded-full bg-ember-400 transition-all duration-500"
                                                      style={{ width: `${pct}%` }} />
                                             </div>
-                                            <span className="text-xs text-slate-400 w-4 text-right tabular-nums">{count}</span>
+                                            <span className="text-xs text-ink/35 w-4 text-right tabular-nums">{count}</span>
                                         </div>
                                     );
                                 })}
@@ -207,8 +207,8 @@ export default function Ratings() {
                                         <div className="flex justify-center mb-1">
                                             <Stars value={avgComm} />
                                         </div>
-                                        <p className="text-xs font-medium text-slate-700">{avgComm.toFixed(1)}</p>
-                                        <p className="text-xs text-slate-400">Communication</p>
+                                        <p className="text-xs font-medium text-ink/75">{avgComm.toFixed(1)}</p>
+                                        <p className="text-xs text-ink/35">Communication</p>
                                     </div>
                                 )}
                                 {avgKnow != null && (
@@ -216,14 +216,14 @@ export default function Ratings() {
                                         <div className="flex justify-center mb-1">
                                             <Stars value={avgKnow} />
                                         </div>
-                                        <p className="text-xs font-medium text-slate-700">{avgKnow.toFixed(1)}</p>
-                                        <p className="text-xs text-slate-400">Knowledge</p>
+                                        <p className="text-xs font-medium text-ink/75">{avgKnow.toFixed(1)}</p>
+                                        <p className="text-xs text-ink/35">Knowledge</p>
                                     </div>
                                 )}
                                 {recommendPct != null && (
                                     <div>
-                                        <p className="text-2xl font-bold text-green-600">{recommendPct}%</p>
-                                        <p className="text-xs text-slate-400 mt-0.5">Would recommend</p>
+                                        <p className="text-2xl font-bold text-teal-600">{recommendPct}%</p>
+                                        <p className="text-xs text-ink/35 mt-0.5">Would recommend</p>
                                     </div>
                                 )}
                             </div>
@@ -234,11 +234,11 @@ export default function Ratings() {
                     {ratings.length === 0 ? (
                         <div className="flex flex-col items-center justify-center rounded-xl border
               border-dashed border-border bg-white py-16 px-6 text-center">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 mb-3">
-                                <FiAward className="h-5 w-5 text-slate-400" />
+                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 mb-3">
+                                <Award className="h-5 w-5 text-ink/35" />
                             </div>
-                            <p className="font-medium text-slate-700 text-sm">No reviews yet</p>
-                            <p className="text-xs text-slate-400 mt-1">
+                            <p className="font-medium text-ink/75 text-sm">No reviews yet</p>
+                            <p className="text-xs text-ink/35 mt-1">
                                 Complete trades to receive ratings from your partners.
                             </p>
                         </div>

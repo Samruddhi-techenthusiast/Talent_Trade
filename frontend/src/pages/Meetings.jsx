@@ -1,8 +1,5 @@
 import { useState, useEffect } from "react";
-import {
-    FiCalendar, FiClock, FiVideo, FiPlus, FiX,
-    FiRefreshCw, FiCheckCircle, FiAlertCircle, FiExternalLink,
-} from "react-icons/fi";
+import { CalendarDays, Clock, Video, Plus, X, RefreshCw, CheckCircle2, AlertCircle, ExternalLink,  } from "lucide-react";
 import AppLayout from "../components/shared/AppLayout";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
@@ -14,11 +11,11 @@ import { toast } from "react-toastify";
 
 // ── Status config ──────────────────────────────────────────────────────────────
 const STATUS_CONFIG = {
-    SCHEDULED:   { label: "Scheduled",   variant: "blue",   Icon: FiCalendar     },
-    ONGOING:     { label: "Ongoing",     variant: "green",  Icon: FiClock        },
-    COMPLETED:   { label: "Completed",   variant: "gray",   Icon: FiCheckCircle  },
-    CANCELLED:   { label: "Cancelled",   variant: "red",    Icon: FiX            },
-    RESCHEDULED: { label: "Rescheduled", variant: "amber",  Icon: FiRefreshCw    },
+    SCHEDULED:   { label: "Scheduled",   variant: "blue",   Icon: CalendarDays     },
+    ONGOING:     { label: "Ongoing",     variant: "green",  Icon: Clock        },
+    COMPLETED:   { label: "Completed",   variant: "gray",   Icon: CheckCircle2  },
+    CANCELLED:   { label: "Cancelled",   variant: "red",    Icon: X            },
+    RESCHEDULED: { label: "Rescheduled", variant: "amber",  Icon: RefreshCw    },
 };
 
 // ── Skeleton loader ────────────────────────────────────────────────────────────
@@ -34,7 +31,7 @@ function MeetingCardSkeleton() {
                 <Skeleton className="h-4 w-28" />
                 <Skeleton className="h-4 w-24" />
             </div>
-            <Skeleton className="h-9 w-36 rounded-lg" />
+            <Skeleton className="h-9 w-36 rounded-xl" />
         </div>
     );
 }
@@ -62,13 +59,13 @@ function MeetingCard({ meeting, onCancel, onReschedule, cancelling }) {
             {/* Header */}
             <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900 text-sm leading-snug truncate">
+                    <p className="font-semibold text-ink text-sm leading-snug truncate">
                         {meeting.title}
                     </p>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                        with <span className="font-medium text-slate-700">
+                    <p className="text-xs text-ink/50 mt-0.5">
+                        with <span className="font-medium text-ink/75">
               {meeting.hostName}
-            </span> &amp; <span className="font-medium text-slate-700">
+            </span> &amp; <span className="font-medium text-ink/75">
               {meeting.participantName}
             </span>
                     </p>
@@ -81,26 +78,26 @@ function MeetingCard({ meeting, onCancel, onReschedule, cancelling }) {
 
             {/* Topic */}
             {meeting.topic && (
-                <div className="rounded-lg bg-slate-50 border border-border px-3 py-2 text-xs text-slate-600">
-                    <span className="font-medium text-slate-700">Topic:</span> {meeting.topic}
+                <div className="rounded-xl bg-surface border border-border px-3 py-2 text-xs text-ink/60">
+                    <span className="font-medium text-ink/75">Topic:</span> {meeting.topic}
                 </div>
             )}
 
             {/* Date + time */}
-            <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600">
+            <div className="flex flex-wrap items-center gap-4 text-sm text-ink/60">
         <span className="flex items-center gap-1.5">
-          <FiCalendar className="h-3.5 w-3.5 text-slate-400" />
+          <CalendarDays className="h-3.5 w-3.5 text-ink/35" />
             {dateStr}
         </span>
                 <span className="flex items-center gap-1.5">
-          <FiClock className="h-3.5 w-3.5 text-slate-400" />
+          <Clock className="h-3.5 w-3.5 text-ink/35" />
                     {timeStr} ({meeting.durationMinutes} min)
         </span>
             </div>
 
             {/* Description */}
             {meeting.description && (
-                <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                <p className="text-xs text-ink/50 leading-relaxed line-clamp-2">
                     {meeting.description}
                 </p>
             )}
@@ -115,12 +112,12 @@ function MeetingCard({ meeting, onCancel, onReschedule, cancelling }) {
                         href={meeting.googleMeetLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5
-              text-xs font-semibold text-white hover:bg-brand-700 transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-primary-600 px-3 py-1.5
+              text-xs font-semibold text-white hover:bg-primary-700 transition-colors"
                     >
-                        <FiVideo className="h-3.5 w-3.5" />
+                        <Video className="h-3.5 w-3.5" />
                         Join Google Meet
-                        <FiExternalLink className="h-3 w-3 opacity-70" />
+                        <ExternalLink className="h-3 w-3 opacity-70" />
                     </a>
                 )}
 
@@ -131,7 +128,7 @@ function MeetingCard({ meeting, onCancel, onReschedule, cancelling }) {
                         size="sm"
                         onClick={() => onReschedule(meeting)}
                     >
-                        <FiRefreshCw className="h-3.5 w-3.5" />
+                        <RefreshCw className="h-3.5 w-3.5" />
                         Reschedule
                     </Button>
                 )}
@@ -144,7 +141,7 @@ function MeetingCard({ meeting, onCancel, onReschedule, cancelling }) {
                         loading={cancelling === meeting.id}
                         onClick={() => onCancel(meeting.id)}
                     >
-                        <FiX className="h-3.5 w-3.5" />
+                        <X className="h-3.5 w-3.5" />
                         Cancel
                     </Button>
                 )}
@@ -158,11 +155,11 @@ function EmptyMeetings({ message }) {
     return (
         <div className="flex flex-col items-center justify-center rounded-xl
       border border-dashed border-border bg-white py-14 px-6 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 mb-3">
-                <FiCalendar className="h-5 w-5 text-slate-400" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 mb-3">
+                <CalendarDays className="h-5 w-5 text-ink/35" />
             </div>
-            <p className="font-medium text-slate-700 text-sm">{message}</p>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="font-medium text-ink/75 text-sm">{message}</p>
+            <p className="text-xs text-ink/35 mt-1">
                 Meetings can be scheduled once a trade request is accepted.
             </p>
         </div>
@@ -236,22 +233,22 @@ function ScheduleMeetingModal({ isOpen, onClose, onSuccess }) {
 
                 {/* Trade selector */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">
                         Accepted Trade <span className="text-red-500">*</span>
                     </label>
                     {loadingTrades ? (
-                        <Skeleton className="h-10 w-full rounded-lg" />
+                        <Skeleton className="h-10 w-full rounded-xl" />
                     ) : acceptedTrades.length === 0 ? (
-                        <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2.5 text-sm text-amber-800 flex items-start gap-2">
-                            <FiAlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                        <div className="rounded-xl bg-ember-50 border border-ember-200 px-3 py-2.5 text-sm text-ember-800 flex items-start gap-2">
+                            <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
                             No accepted trades found. A trade must be accepted before you can schedule a meeting.
                         </div>
                     ) : (
                         <select
                             value={form.tradeRequestId}
                             onChange={set("tradeRequestId")}
-                            className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-                bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                            className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+                bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                         >
                             <option value="">Select an accepted trade</option>
                             {acceptedTrades.map(t => (
@@ -265,36 +262,36 @@ function ScheduleMeetingModal({ isOpen, onClose, onSuccess }) {
 
                 {/* Title */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">
                         Meeting Title <span className="text-red-500">*</span>
                     </label>
                     <input
                         value={form.title}
                         onChange={set("title")}
                         placeholder="e.g. React Hooks Learning Session"
-                        className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-              focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                        className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+              focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                     />
                 </div>
 
                 {/* Topic */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">
                         Topic / Skill Focus
                     </label>
                     <input
                         value={form.topic}
                         onChange={set("topic")}
                         placeholder="e.g. React Hooks, useState, useEffect"
-                        className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-              focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                        className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+              focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                     />
                 </div>
 
                 {/* Date + Time */}
                 <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                        <label className="mb-1.5 block text-sm font-medium text-ink/75">
                             Date <span className="text-red-500">*</span>
                         </label>
                         <input
@@ -302,34 +299,34 @@ function ScheduleMeetingModal({ isOpen, onClose, onSuccess }) {
                             value={form.meetingDate}
                             min={minDate}
                             onChange={set("meetingDate")}
-                            className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-                focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                            className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+                focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                         />
                     </div>
                     <div>
-                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                        <label className="mb-1.5 block text-sm font-medium text-ink/75">
                             Start Time <span className="text-red-500">*</span>
                         </label>
                         <input
                             type="time"
                             value={form.startTime}
                             onChange={set("startTime")}
-                            className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-                focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                            className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+                focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                         />
                     </div>
                 </div>
 
                 {/* Duration */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">
                         Duration
                     </label>
                     <select
                         value={form.durationMinutes}
                         onChange={set("durationMinutes")}
-                        className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-              bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                        className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+              bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                     >
                         <option value="30">30 minutes</option>
                         <option value="60">1 hour</option>
@@ -340,23 +337,23 @@ function ScheduleMeetingModal({ isOpen, onClose, onSuccess }) {
 
                 {/* Description */}
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                        Description <span className="text-slate-400">(optional)</span>
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">
+                        Description <span className="text-ink/35">(optional)</span>
                     </label>
                     <textarea
                         value={form.description}
                         onChange={set("description")}
                         rows={3}
                         placeholder="What will you cover in this session?"
-                        className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-              resize-none focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                        className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+              resize-none focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                     />
                 </div>
 
                 {/* Google Meet note */}
-                <div className="rounded-lg bg-blue-50 border border-blue-100 px-3 py-2.5 flex items-start gap-2">
-                    <FiVideo className="h-4 w-4 text-brand-600 mt-0.5 flex-shrink-0" />
-                    <p className="text-xs text-blue-700">
+                <div className="rounded-xl bg-primary-50 border border-primary-100 px-3 py-2.5 flex items-start gap-2">
+                    <Video className="h-4 w-4 text-primary-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-xs text-primary-700">
                         A Google Meet link will be automatically generated and shared with both participants.
                     </p>
                 </div>
@@ -371,7 +368,7 @@ function ScheduleMeetingModal({ isOpen, onClose, onSuccess }) {
                         onClick={handleSubmit}
                         disabled={acceptedTrades.length === 0 && !loadingTrades}
                     >
-                        <FiCalendar className="h-3.5 w-3.5" />
+                        <CalendarDays className="h-3.5 w-3.5" />
                         Schedule Meeting
                     </Button>
                 </div>
@@ -430,13 +427,13 @@ function RescheduleMeetingModal({ isOpen, onClose, meeting, onSuccess }) {
     return (
         <Modal isOpen={isOpen} onClose={onClose} title="Reschedule Meeting">
             <div className="space-y-4">
-                <div className="rounded-lg bg-slate-50 border border-border px-3 py-2 text-sm text-slate-600">
-                    <span className="font-medium text-slate-700">Meeting:</span> {meeting?.title}
+                <div className="rounded-xl bg-surface border border-border px-3 py-2 text-sm text-ink/60">
+                    <span className="font-medium text-ink/75">Meeting:</span> {meeting?.title}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                        <label className="mb-1.5 block text-sm font-medium text-ink/75">
                             New Date <span className="text-red-500">*</span>
                         </label>
                         <input
@@ -444,31 +441,31 @@ function RescheduleMeetingModal({ isOpen, onClose, meeting, onSuccess }) {
                             value={form.meetingDate}
                             min={minDate}
                             onChange={set("meetingDate")}
-                            className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-                focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                            className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+                focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                         />
                     </div>
                     <div>
-                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                        <label className="mb-1.5 block text-sm font-medium text-ink/75">
                             New Start Time <span className="text-red-500">*</span>
                         </label>
                         <input
                             type="time"
                             value={form.startTime}
                             onChange={set("startTime")}
-                            className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-                focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                            className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+                focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                         />
                     </div>
                 </div>
 
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">Duration</label>
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">Duration</label>
                     <select
                         value={form.durationMinutes}
                         onChange={set("durationMinutes")}
-                        className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-              bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                        className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+              bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                     >
                         <option value="30">30 minutes</option>
                         <option value="60">1 hour</option>
@@ -478,16 +475,16 @@ function RescheduleMeetingModal({ isOpen, onClose, meeting, onSuccess }) {
                 </div>
 
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                        Reason <span className="text-slate-400">(optional)</span>
+                    <label className="mb-1.5 block text-sm font-medium text-ink/75">
+                        Reason <span className="text-ink/35">(optional)</span>
                     </label>
                     <textarea
                         value={form.reason}
                         onChange={set("reason")}
                         rows={2}
                         placeholder="Let the other participant know why you're rescheduling…"
-                        className="w-full rounded-lg border border-border px-3.5 py-2.5 text-sm
-              resize-none focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                        className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+              resize-none focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
                     />
                 </div>
 
@@ -552,13 +549,13 @@ export default function Meetings() {
             {/* Header */}
             <div className="mb-6 flex items-center justify-between">
                 <div>
-                    <h1 className="text-xl font-bold text-slate-900">Meetings</h1>
-                    <p className="mt-0.5 text-sm text-slate-500">
+                    <h1 className="text-xl font-bold text-ink">Meetings</h1>
+                    <p className="mt-0.5 text-sm text-ink/50">
                         Schedule and manage your skill exchange sessions
                     </p>
                 </div>
                 <Button variant="primary" onClick={() => setScheduleOpen(true)}>
-                    <FiPlus className="h-4 w-4" />
+                    <Plus className="h-4 w-4" />
                     Schedule Meeting
                 </Button>
             </div>
@@ -567,34 +564,34 @@ export default function Meetings() {
             {!loading && (
                 <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
                     {[
-                        { label: "Upcoming",    value: upcoming.filter(m => m.status === "SCHEDULED").length,    color: "text-brand-600",  bg: "bg-brand-50"  },
-                        { label: "Rescheduled", value: upcoming.filter(m => m.status === "RESCHEDULED").length,  color: "text-amber-600",  bg: "bg-amber-50"  },
-                        { label: "Completed",   value: history.length,                                            color: "text-green-600",  bg: "bg-green-50"  },
-                        { label: "Total",       value: upcoming.length + history.length,                          color: "text-slate-700",  bg: "bg-slate-100" },
+                        { label: "Upcoming",    value: upcoming.filter(m => m.status === "SCHEDULED").length,    color: "text-primary-600",  bg: "bg-primary-50"  },
+                        { label: "Rescheduled", value: upcoming.filter(m => m.status === "RESCHEDULED").length,  color: "text-ember-600",  bg: "bg-ember-50"  },
+                        { label: "Completed",   value: history.length,                                            color: "text-teal-600",  bg: "bg-teal-50"  },
+                        { label: "Total",       value: upcoming.length + history.length,                          color: "text-ink/75",  bg: "bg-primary-50" },
                     ].map(({ label, value, color, bg }) => (
                         <div key={label} className={`rounded-xl ${bg} px-4 py-3 text-center`}>
                             <p className={`text-2xl font-bold ${color} tabular-nums`}>{value}</p>
-                            <p className="text-xs text-slate-500 mt-0.5">{label}</p>
+                            <p className="text-xs text-ink/50 mt-0.5">{label}</p>
                         </div>
                     ))}
                 </div>
             )}
 
             {/* Tab bar */}
-            <div className="flex gap-1 rounded-xl bg-slate-100 p-1 mb-5 w-fit">
+            <div className="flex gap-1 rounded-xl bg-primary-50 p-1 mb-5 w-fit">
                 {TABS.map(t => (
                     <button
                         key={t}
                         onClick={() => setTab(t)}
-                        className={`rounded-lg px-5 py-1.5 text-sm font-medium transition-colors
+                        className={`rounded-xl px-5 py-1.5 text-sm font-medium transition-colors
               ${tab === t
-                            ? "bg-white text-slate-900 shadow-sm"
-                            : "text-slate-500 hover:text-slate-700"
+                            ? "bg-white text-ink shadow-sm"
+                            : "text-ink/50 hover:text-ink/75"
                         }`}
                     >
                         {t}
                         {t === "Upcoming" && upcoming.length > 0 && (
-                            <span className="ml-1.5 rounded-full bg-brand-100 text-brand-700 px-1.5 py-0.5 text-xs font-semibold">
+                            <span className="ml-1.5 rounded-full bg-primary-100 text-primary-700 px-1.5 py-0.5 text-xs font-semibold">
                 {upcoming.length}
               </span>
                         )}

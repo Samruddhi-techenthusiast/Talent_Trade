@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { FiStar, FiTrash2 } from "react-icons/fi";
+import { Star, Trash2 } from "lucide-react";
 import AdminLayout from "../../components/shared/AdminLayout";
 import AdminTabs from "../../components/admin/AdminTabs";
 import Pager from "../../components/admin/Pager";
@@ -12,9 +12,9 @@ import { toast } from "react-toastify";
 
 function Stars({ count }) {
   return (
-      <span className="flex items-center gap-0.5 text-amber-400">
+      <span className="flex items-center gap-0.5 text-ember-400">
       {Array.from({ length: 5 }, (_, i) => (
-          <FiStar key={i} className="h-3.5 w-3.5" fill={i < count ? "currentColor" : "none"} />
+          <Star key={i} className="h-3.5 w-3.5" fill={i < count ? "currentColor" : "none"} />
       ))}
     </span>
   );
@@ -62,27 +62,27 @@ export default function AdminReviews() {
   return (
       <AdminLayout>
         <div className="mb-6">
-          <h1 className="text-2xl font-semibold text-slate-900">Admin Console</h1>
-          <p className="mt-1 text-sm text-slate-500">Moderate reviews across the platform.</p>
+          <h1 className="text-2xl font-semibold text-ink">Admin Console</h1>
+          <p className="mt-1 text-sm text-ink/50">Moderate reviews across the platform.</p>
         </div>
 
         <AdminTabs />
 
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="text-sm text-slate-500">Star range:</span>
+          <span className="text-sm text-ink/50">Star range:</span>
           <select
               value={minStars}
               onChange={(e) => { setMinStars(e.target.value); setPage(0); }}
-              className="rounded-lg border border-border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+              className="rounded-xl border border-border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
           >
             <option value="">Min</option>
             {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}★</option>)}
           </select>
-          <span className="text-slate-300">–</span>
+          <span className="text-ink/25">–</span>
           <select
               value={maxStars}
               onChange={(e) => { setMaxStars(e.target.value); setPage(0); }}
-              className="rounded-lg border border-border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+              className="rounded-xl border border-border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
           >
             <option value="">Max</option>
             {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}★</option>)}
@@ -90,7 +90,7 @@ export default function AdminReviews() {
         </div>
 
         {loading ? <PageLoader /> : !data || data.content.length === 0 ? (
-            <Card className="py-16 text-center text-sm text-slate-400">No reviews found.</Card>
+            <Card className="py-16 text-center text-sm text-ink/35">No reviews found.</Card>
         ) : (
             <Card padding={false} className="overflow-hidden">
               <div className="divide-y divide-border">
@@ -99,19 +99,19 @@ export default function AdminReviews() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <Stars count={r.stars} />
-                          <span className="text-xs text-slate-400">
+                          <span className="text-xs text-ink/35">
                         {new Date(r.createdAt).toLocaleDateString()}
                       </span>
                         </div>
-                        <p className="mt-1.5 text-sm text-slate-700">
-                          {r.comment || <span className="text-slate-400 italic">No comment left.</span>}
+                        <p className="mt-1.5 text-sm text-ink/75">
+                          {r.comment || <span className="text-ink/35 italic">No comment left.</span>}
                         </p>
-                        <p className="mt-1.5 text-xs text-slate-400">
+                        <p className="mt-1.5 text-xs text-ink/35">
                           {r.raterName} → {r.ratedName} · Trade #{r.tradeId}
                         </p>
                       </div>
                       <Button variant="danger" size="sm" onClick={() => setDeleteTarget(r)}>
-                        <FiTrash2 className="h-3.5 w-3.5" /> Remove
+                        <Trash2 className="h-3.5 w-3.5" /> Remove
                       </Button>
                     </div>
                 ))}
@@ -128,7 +128,7 @@ export default function AdminReviews() {
 
         <Modal isOpen={!!deleteTarget} onClose={() => setDeleteTarget(null)} title="Remove this review?">
           <div className="space-y-4">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-ink/50">
               This permanently removes the review left by {deleteTarget?.raterName} for {deleteTarget?.ratedName}.
               The rated user's average rating will update immediately. This can't be undone.
             </p>

@@ -19,8 +19,8 @@ export default function AdminTabs() {
                 className={({ isActive }) =>
                     `px-3.5 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors
              ${isActive
-                        ? "border-brand-600 text-brand-700"
-                        : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-200"}`
+                        ? "border-primary-600 text-primary-700"
+                        : "border-transparent text-ink/50 hover:text-ink/75 hover:border-border"}`
                 }
             >
               {tab.label}

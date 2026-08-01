@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { FiLock, FiArrowLeft, FiEye, FiEyeOff } from "react-icons/fi";
+import { Lock, ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { toast } from "react-toastify";
 import axiosInstance from "../services/axiosInstance";
 
@@ -65,17 +65,17 @@ export default function ResetPassword() {
             <div className="w-full max-w-md">
 
                 <div className="text-center mb-8">
-                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-white font-bold text-xl mb-4">TT</div>
-                    <h1 className="text-2xl font-bold text-slate-900">Talent Trade</h1>
+                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary-600 text-white font-bold text-xl mb-4">TT</div>
+                    <h1 className="text-2xl font-bold text-ink">Talent Trade</h1>
                 </div>
 
                 <div className="rounded-2xl border border-border bg-white p-8 shadow-sm">
                     <div className="mb-6">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 mb-4">
-                            <FiLock className="h-5 w-5 text-brand-600" />
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-50 mb-4">
+                            <Lock className="h-5 w-5 text-primary-600" />
                         </div>
-                        <h2 className="text-xl font-semibold text-slate-900">Set new password</h2>
-                        <p className="text-slate-500 text-sm mt-1">
+                        <h2 className="text-xl font-semibold text-ink">Set new password</h2>
+                        <p className="text-ink/50 text-sm mt-1">
                             Enter the 6-digit code from your email and choose a new password.
                         </p>
                     </div>
@@ -83,16 +83,16 @@ export default function ResetPassword() {
                     <form onSubmit={handleSubmit} noValidate className="space-y-4">
                         {/* Email (pre-filled but editable) */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+                            <label className="block text-sm font-medium text-ink/75 mb-1.5">Email</label>
                             <input
                                 type="email"
                                 value={email}
                                 onChange={set("email")}
                                 placeholder="you@example.com"
                                 autoComplete="email"
-                                className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900
-                  placeholder:text-slate-400 focus:outline-none focus:ring-2
-                  focus:ring-brand-500/30 focus:border-brand-500 transition-colors
+                                className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-ink
+                  placeholder:text-ink/35 focus:outline-none focus:ring-2
+                  focus:ring-primary-500/30 focus:border-primary-500 transition-colors
                   ${errors.email ? "border-red-400" : "border-border"}`}
                             />
                             {errors.email && <p className="mt-1.5 text-xs text-red-500">{errors.email}</p>}
@@ -100,7 +100,7 @@ export default function ResetPassword() {
 
                         {/* OTP */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                            <label className="block text-sm font-medium text-ink/75 mb-1.5">
                                 6-digit reset code
                             </label>
                             <input
@@ -111,9 +111,9 @@ export default function ResetPassword() {
                                 placeholder="000000"
                                 maxLength={6}
                                 autoFocus={!!location.state?.email}
-                                className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900
-                  placeholder:text-slate-400 focus:outline-none focus:ring-2
-                  focus:ring-brand-500/30 focus:border-brand-500 transition-colors
+                                className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-ink
+                  placeholder:text-ink/35 focus:outline-none focus:ring-2
+                  focus:ring-primary-500/30 focus:border-primary-500 transition-colors
                   tracking-[0.5em] font-mono text-center
                   ${errors.otp ? "border-red-400" : "border-border"}`}
                             />
@@ -122,7 +122,7 @@ export default function ResetPassword() {
 
                         {/* New password */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                            <label className="block text-sm font-medium text-ink/75 mb-1.5">
                                 New password
                             </label>
                             <div className="relative">
@@ -132,18 +132,18 @@ export default function ResetPassword() {
                                     onChange={set("newPassword")}
                                     placeholder="At least 8 characters"
                                     autoComplete="new-password"
-                                    className={`w-full rounded-lg border px-3.5 py-2.5 pr-10 text-sm text-slate-900
-                    placeholder:text-slate-400 focus:outline-none focus:ring-2
-                    focus:ring-brand-500/30 focus:border-brand-500 transition-colors
+                                    className={`w-full rounded-xl border px-3.5 py-2.5 pr-10 text-sm text-ink
+                    placeholder:text-ink/35 focus:outline-none focus:ring-2
+                    focus:ring-primary-500/30 focus:border-primary-500 transition-colors
                     ${errors.newPassword ? "border-red-400" : "border-border"}`}
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword((v) => !v)}
-                                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
+                                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-ink/35 hover:text-ink/60"
                                     aria-label={showPassword ? "Hide password" : "Show password"}
                                 >
-                                    {showPassword ? <FiEyeOff className="h-4 w-4" /> : <FiEye className="h-4 w-4" />}
+                                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                 </button>
                             </div>
                             {errors.newPassword && (
@@ -154,9 +154,9 @@ export default function ResetPassword() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="flex w-full items-center justify-center gap-2 rounded-lg
-                bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white
-                hover:bg-brand-700 disabled:opacity-60 transition-colors"
+                            className="flex w-full items-center justify-center gap-2 rounded-xl
+                bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white
+                hover:bg-primary-700 disabled:opacity-60 transition-colors"
                         >
                             {loading && (
                                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
@@ -166,17 +166,17 @@ export default function ResetPassword() {
                     </form>
 
                     <div className="mt-6 space-y-3 text-center">
-                        <p className="text-sm text-slate-500">
+                        <p className="text-sm text-ink/50">
                             Didn't receive a code?{" "}
-                            <Link to="/forgot-password" className="text-brand-600 font-medium hover:underline">
+                            <Link to="/forgot-password" className="text-primary-600 font-medium hover:underline">
                                 Resend
                             </Link>
                         </p>
                         <Link
                             to="/login"
-                            className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700 transition-colors"
+                            className="inline-flex items-center gap-1.5 text-sm text-ink/50 hover:text-ink/75 transition-colors"
                         >
-                            <FiArrowLeft className="h-3.5 w-3.5" />
+                            <ArrowLeft className="h-3.5 w-3.5" />
                             Back to Login
                         </Link>
                     </div>
