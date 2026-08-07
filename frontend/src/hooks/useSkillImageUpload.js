@@ -33,8 +33,13 @@ export function useSkillImageUpload(skillId, onSuccess) {
             const formData = new FormData();
             formData.append("file", file);
 
+            // Do NOT hardcode Content-Type here — a bare "multipart/form-data"
+            // string has no boundary parameter, which breaks Spring's multipart
+            // parser server-side (surfaces as a 500). Setting it to undefined lets
+            // axios/the browser generate the header (with boundary) from the
+            // FormData object itself.
             const response = await axiosInstance.post(`/skills/${skillId}/image`, formData, {
-                headers: { "Content-Type": "multipart/form-data" },
+                headers: { "Content-Type": undefined },
             });
 
             const { imageUrl, message } = response.data;

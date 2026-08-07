@@ -1,5 +1,6 @@
 package com.talenttrade.backend.service.impl;
 
+import com.talenttrade.backend.dto.response.SkillOptionDTO;
 import com.talenttrade.backend.dto.response.UserMatchResponseDTO;
 import com.talenttrade.backend.model.entity.Notification;
 import com.talenttrade.backend.model.entity.NotificationType;
@@ -100,11 +101,11 @@ public class MatchingServiceImpl implements MatchingService {
                                               Set<String> myTeachSkills, Set<String> myLearnSkills) {
 
         // Skills the candidate TEACHES that I want to LEARN
-        List<String> matchedTeachSkills = intersectPreservingCase(
+        List<SkillOptionDTO> matchedTeachSkills = intersectPreservingCase(
                 candidateSkills, SkillType.TEACH, myLearnSkills);
 
         // Skills the candidate wants to LEARN that I can TEACH
-        List<String> matchedLearnSkills = intersectPreservingCase(
+        List<SkillOptionDTO> matchedLearnSkills = intersectPreservingCase(
                 candidateSkills, SkillType.LEARN, myTeachSkills);
 
         int score = scoreSide(matchedTeachSkills.size()) + scoreSide(matchedLearnSkills.size());
@@ -131,13 +132,22 @@ public class MatchingServiceImpl implements MatchingService {
         return FIRST_TEACH_MATCH_SCORE + ((overlapCount - 1) * ADDITIONAL_MATCH_SCORE);
     }
 
-    private List<String> intersectPreservingCase(List<Skill> candidateSkills, SkillType type,
-                                                 Set<String> targetSet) {
+    private List<SkillOptionDTO> intersectPreservingCase(List<Skill> candidateSkills, SkillType type,
+                                                         Set<String> targetSet) {
         return candidateSkills.stream()
                 .filter(s -> s.getSkillType() == type)
                 .filter(s -> targetSet.contains(s.getName().toLowerCase()))
-                .map(Skill::getName)
-                .distinct()
+                // A candidate can have more than one skill entry with the same
+                // name (rare, but not prevented at the DB level) — dedupe by
+                // lower-cased name so the badge list doesn't show repeats, while
+                // still keeping the real skill id of the first match.
+                .collect(Collectors.toMap(
+                        s -> s.getName().toLowerCase(),
+                        s -> SkillOptionDTO.builder().id(s.getId()).name(s.getName()).build(),
+                        (first, duplicate) -> first,
+                        java.util.LinkedHashMap::new))
+                .values()
+                .stream()
                 .toList();
     }
 

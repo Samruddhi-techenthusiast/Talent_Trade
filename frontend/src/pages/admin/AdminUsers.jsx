@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Search, Lock, Unlock } from "lucide-react";
 import AdminLayout from "../../components/shared/AdminLayout";
-import AdminTabs from "../../components/admin/AdminTabs";
 import Pager from "../../components/admin/Pager";
 import Card from "../../components/ui/Card";
 import Badge from "../../components/ui/Badge";
@@ -79,7 +78,6 @@ export default function AdminUsers() {
           <p className="mt-1 text-sm text-ink/50">Search, review, and moderate platform users.</p>
         </div>
 
-        <AdminTabs />
 
         <form onSubmit={handleSearchSubmit} className="mb-4 flex flex-wrap gap-2">
           <div className="relative flex-1 min-w-[220px]">

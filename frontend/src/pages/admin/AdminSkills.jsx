@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Search, Trash2 } from "lucide-react";
 import AdminLayout from "../../components/shared/AdminLayout";
-import AdminTabs from "../../components/admin/AdminTabs";
 import Pager from "../../components/admin/Pager";
 import Card from "../../components/ui/Card";
 import Badge from "../../components/ui/Badge";
@@ -64,7 +63,6 @@ export default function AdminSkills() {
           <p className="mt-1 text-sm text-ink/50">Search and remove fake or inappropriate skill listings.</p>
         </div>
 
-        <AdminTabs />
 
         <form onSubmit={handleSearchSubmit} className="mb-4 flex flex-wrap gap-2">
           <div className="relative flex-1 min-w-[220px]">

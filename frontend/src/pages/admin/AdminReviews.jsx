@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Star, Trash2 } from "lucide-react";
 import AdminLayout from "../../components/shared/AdminLayout";
-import AdminTabs from "../../components/admin/AdminTabs";
 import Pager from "../../components/admin/Pager";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
@@ -66,7 +65,6 @@ export default function AdminReviews() {
           <p className="mt-1 text-sm text-ink/50">Moderate reviews across the platform.</p>
         </div>
 
-        <AdminTabs />
 
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className="text-sm text-ink/50">Star range:</span>

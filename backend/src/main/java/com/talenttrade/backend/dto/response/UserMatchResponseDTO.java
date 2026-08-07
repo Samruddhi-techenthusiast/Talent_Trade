@@ -23,15 +23,16 @@ public class UserMatchResponseDTO {
 
     /**
      * Skills the CANDIDATE can TEACH that the current user wants to LEARN.
-     * Label: "They can teach you"
+     * Label: "They can teach you". Carries skill ids (not just names) so the
+     * frontend can send a valid requestedSkillId when creating a trade request.
      */
-    private List<String> matchedTeachSkills;
+    private List<SkillOptionDTO> matchedTeachSkills;
 
     /**
      * Skills the CANDIDATE wants to LEARN that the current user can TEACH.
      * Label: "They want to learn from you"
      */
-    private List<String> matchedLearnSkills;
+    private List<SkillOptionDTO> matchedLearnSkills;
 
     /**
      * NEW: Candidate's location — shown on the match card.

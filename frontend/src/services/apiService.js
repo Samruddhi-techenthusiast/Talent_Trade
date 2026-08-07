@@ -5,9 +5,13 @@ export const skillsService = {
   addSkill:     (data)  => axiosInstance.post("/skills", data).then(r => r.data),
   updateSkill:  (id, d) => axiosInstance.put(`/skills/${id}`, d).then(r => r.data),
   deleteSkill:  (id)    => axiosInstance.delete(`/skills/${id}`),
+  // Content-Type is intentionally left undefined here (not "multipart/form-data")
+  // so axios lets the browser generate the header itself, including the required
+  // boundary. A hardcoded string with no boundary breaks Spring's multipart parser
+  // and was the cause of the 500 on this endpoint.
   uploadSkillImage: (skillId, formData) =>
       axiosInstance.post(`/skills/${skillId}/image`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
+        headers: { "Content-Type": undefined },
       }).then(r => r.data),
 };
 

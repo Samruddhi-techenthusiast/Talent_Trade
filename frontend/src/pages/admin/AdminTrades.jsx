@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
 import AdminLayout from "../../components/shared/AdminLayout";
-import AdminTabs from "../../components/admin/AdminTabs";
 import Pager from "../../components/admin/Pager";
 import Card from "../../components/ui/Card";
 import Badge from "../../components/ui/Badge";
@@ -41,7 +40,6 @@ export default function AdminTrades() {
           <p className="mt-1 text-sm text-ink/50">Monitor every trade happening on the platform.</p>
         </div>
 
-        <AdminTabs />
 
         <div className="mb-4">
           <select

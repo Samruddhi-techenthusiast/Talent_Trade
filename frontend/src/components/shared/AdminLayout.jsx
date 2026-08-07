@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { LayoutGrid, Users, Zap, RefreshCw, BarChart3, Activity, Bell, Settings, LogOut, Menu, X, Shield,  } from "lucide-react";
+import { LayoutGrid, Users, Zap, RefreshCw, Activity, Bell, Settings, LogOut, Menu, X, Shield } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Avatar from "../ui/Avatar";
 
@@ -9,7 +9,6 @@ const ADMIN_NAV = [
     { to: "/admin/users",    label: "Users",       Icon: Users             },
     { to: "/admin/skills",   label: "Skills",      Icon: Zap               },
     { to: "/admin/trades",   label: "Trades",      Icon: RefreshCw         },
-    { to: "/admin/reviews",  label: "Reports",     Icon: BarChart3         },
     { to: "/admin/reviews",  label: "Reviews",     Icon: Activity          },
 ];
 

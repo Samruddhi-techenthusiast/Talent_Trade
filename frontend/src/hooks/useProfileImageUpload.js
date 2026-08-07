@@ -32,8 +32,15 @@ export function useProfileImageUpload(onSuccess) {
             const formData = new FormData();
             formData.append("file", file);
 
+            // Do NOT set Content-Type manually here. The axios instance defaults to
+            // "application/json", and if we override it with a bare
+            // "multipart/form-data" string (no boundary), the browser can't attach
+            // the boundary parameter itself — Spring's multipart resolver then fails
+            // to parse the body at all, which surfaces as a 500. Passing `undefined`
+            // lets the browser/axios generate "multipart/form-data; boundary=..."
+            // automatically from the FormData object.
             const response = await axiosInstance.post("/users/me/profile-image", formData, {
-                headers: { "Content-Type": "multipart/form-data" },
+                headers: { "Content-Type": undefined },
             });
 
             const { imageUrl, message } = response.data;

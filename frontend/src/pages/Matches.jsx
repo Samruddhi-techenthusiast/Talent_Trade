@@ -90,10 +90,10 @@ function MatchCard({ match, onSendTrade }) {
               </p>
               <div className="flex flex-wrap gap-1">
                 {matchedTeachSkills.slice(0, 3).map((s) => (
-                    <span key={s}
+                    <span key={s.id}
                           className="rounded-lg bg-white border border-secondary-200 px-2 py-0.5
                   text-xs font-medium text-secondary-700">
-                {s}
+                {s.name}
               </span>
                 ))}
                 {matchedTeachSkills.length > 3 && (
@@ -115,10 +115,10 @@ function MatchCard({ match, onSendTrade }) {
               </p>
               <div className="flex flex-wrap gap-1">
                 {matchedLearnSkills.slice(0, 3).map((s) => (
-                    <span key={s}
+                    <span key={s.id}
                           className="rounded-lg bg-white border border-primary-200 px-2 py-0.5
                   text-xs font-medium text-primary-700">
-                {s}
+                {s.name}
               </span>
                 ))}
                 {matchedLearnSkills.length > 3 && (
@@ -156,24 +156,31 @@ function MatchCard({ match, onSendTrade }) {
 // ── Send trade modal ──────────────────────────────────────────────────────────
 function SendTradeModal({ isOpen, onClose, selectedUser }) {
   const [mySkills, setMySkills]   = useState([]);
-  const [form, setForm]           = useState({ offeredSkillId: "", message: "" });
+  const [form, setForm]           = useState({ offeredSkillId: "", requestedSkillId: "", message: "" });
   const [sending, setSending]     = useState(false);
+
+  // The candidate's own TEACH skills that overlap with what I want to learn —
+  // these are the only valid values for requestedSkillId (the backend requires
+  // the requested skill to belong to the receiver).
+  const theirTeachSkills = selectedUser?.matchedTeachSkills || [];
 
   useEffect(() => {
     if (!isOpen) return;
+    setForm({ offeredSkillId: "", requestedSkillId: "", message: "" });
     skillsService.getMySkills()
         .then((skills) => setMySkills(skills.filter((s) => s.skillType === "TEACH")))
         .catch(() => toast.error("Failed to load your skills."));
   }, [isOpen]);
 
   async function handleSend() {
-    if (!form.offeredSkillId) { toast.error("Please select a skill to offer."); return; }
+    if (!form.offeredSkillId)   { toast.error("Please select a skill to offer.");            return; }
+    if (!form.requestedSkillId) { toast.error("Please select a skill you want in return.");  return; }
     setSending(true);
     try {
       await tradesService.sendTrade({
         receiverId:       selectedUser.userId,
         offeredSkillId:   Number(form.offeredSkillId),
-        requestedSkillId: Number(form.offeredSkillId),
+        requestedSkillId: Number(form.requestedSkillId),
         message:          form.message,
       });
       toast.success("Trade request sent.");
@@ -211,6 +218,31 @@ function SendTradeModal({ isOpen, onClose, selectedUser }) {
             </select>
           </div>
 
+          {/* Skill I want in return — must be one of THEIR teach skills */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-ink/75">
+              Skill I want in return <span className="text-red-500">*</span>
+            </label>
+            {theirTeachSkills.length === 0 ? (
+                <p className="rounded-xl bg-ember-50 border border-ember-200 px-3.5 py-2.5 text-xs text-ember-800">
+                  No overlapping skills found for this match — try adjusting your learn list.
+                </p>
+            ) : (
+                <select
+                    value={form.requestedSkillId}
+                    onChange={(e) => setForm((f) => ({ ...f, requestedSkillId: e.target.value }))}
+                    className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm
+                  bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30
+                  focus:border-primary-500"
+                >
+                  <option value="">Select a skill they can teach you</option>
+                  {theirTeachSkills.map((s) => (
+                      <option key={s.id} value={s.id}>{s.name}</option>
+                  ))}
+                </select>
+            )}
+          </div>
+
           {/* Message */}
           <div>
             <label className="mb-1.5 block text-sm font-medium text-ink/75">
@@ -226,18 +258,6 @@ function SendTradeModal({ isOpen, onClose, selectedUser }) {
               focus:border-primary-500"
             />
           </div>
-
-          {/* What they can teach you */}
-          {selectedUser?.matchedTeachSkills?.length > 0 && (
-              <div className="rounded-xl bg-surface border border-border px-4 py-3">
-                <p className="text-xs font-medium text-ink/50 mb-1.5">
-                  They can teach you:
-                </p>
-                <p className="text-sm text-ink/75 font-medium">
-                  {selectedUser.matchedTeachSkills.join(", ")}
-                </p>
-              </div>
-          )}
 
           <div className="flex gap-3 pt-1">
             <Button variant="secondary" fullWidth onClick={onClose}>Cancel</Button>
