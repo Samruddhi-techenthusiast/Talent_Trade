@@ -28,6 +28,7 @@ export const tradesService = {
 
 export const matchesService = {
   getRecommendations: () => axiosInstance.get("/match/recommendations").then(r => r.data),
+  getMyMatches: () => axiosInstance.get("/match/matches").then(r => r.data),
 };
 
 export const ratingsService = {

@@ -59,4 +59,11 @@ public interface MeetingRepository extends JpaRepository<Meeting, Long> {
     );
 
     List<Meeting> findByMeetingDateAndStatus(LocalDate date, MeetingStatus status);
+
+    /**
+     * Batch fetch — all meetings tied to any of the given trades, in one query.
+     * Used by GET /api/match/matches to avoid an N+1 (one query per trade)
+     * when attaching a meeting link to each match row.
+     */
+    List<Meeting> findByTradeRequestIdIn(List<Long> tradeRequestIds);
 }

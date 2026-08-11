@@ -181,7 +181,7 @@ export default function Dashboard() {
                 ) : (
                     <div className="space-y-3">
                       {recentTrades.map((t) => (
-                          <TradeCard key={t.tradeId} trade={t} currentUserId={null} />
+                          <TradeCard key={t.tradeId} trade={t} currentUserId={user?.id ?? null} />
                       ))}
                     </div>
                 )}

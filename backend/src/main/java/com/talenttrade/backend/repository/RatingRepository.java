@@ -54,4 +54,21 @@ public interface RatingRepository extends JpaRepository<Rating, Long> {
 
     @Query("SELECT AVG(r.stars) FROM Rating r")
     Optional<Double> findPlatformAverageRating();
+
+    /**
+     * Per-star counts for a user's received ratings, e.g. [[5,12],[4,3],[2,1]]
+     * (star value, count) — stars with zero ratings are simply absent from the
+     * result, not returned as a zero row. Used to build a real rating
+     * histogram on the profile page instead of a static placeholder.
+     */
+    @Query("SELECT r.stars, COUNT(r) FROM Rating r WHERE r.ratedUser.id = :userId GROUP BY r.stars")
+    List<Object[]> countRatingsGroupedByStarsForUser(@Param("userId") Long userId);
+
+    /**
+     * Batch fetch — every rating the given user has given, restricted to the
+     * supplied trade ids, in one query. Used by GET /api/match/matches to
+     * compute "have I already rated this trade" for every row at once,
+     * instead of one hasUserRatedTrade() call per trade.
+     */
+    List<Rating> findByTradeIdInAndRaterUserId(List<Long> tradeIds, Long raterUserId);
 }

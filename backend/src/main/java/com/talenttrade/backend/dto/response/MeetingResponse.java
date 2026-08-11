@@ -2,6 +2,7 @@ package com.talenttrade.backend.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.talenttrade.backend.model.entity.Meeting;
+import com.talenttrade.backend.model.entity.MeetingProvider;
 import com.talenttrade.backend.model.entity.MeetingStatus;
 import lombok.*;
 
@@ -31,7 +32,9 @@ public class MeetingResponse {
     private LocalTime     endTime;
     private Integer       durationMinutes;
     private String        topic;
-    private String        googleMeetLink;
+    private String            meetingLink;
+    private MeetingProvider   meetingProvider;
+    private LocalDateTime     meetingCreatedAt;
     private MeetingStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -53,7 +56,9 @@ public class MeetingResponse {
                 .endTime(m.getEndTime())
                 .durationMinutes(m.getDurationMinutes())
                 .topic(m.getTopic())
-                .googleMeetLink(m.getGoogleMeetLink())
+                .meetingLink(m.getMeetingLink())
+                .meetingProvider(m.getMeetingProvider())
+                .meetingCreatedAt(m.getMeetingCreatedAt())
                 .status(m.getStatus())
                 .createdAt(m.getCreatedAt())
                 .updatedAt(m.getUpdatedAt())

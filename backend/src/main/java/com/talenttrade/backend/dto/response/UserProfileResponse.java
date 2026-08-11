@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Full profile response returned by:
@@ -79,6 +80,14 @@ public class UserProfileResponse {
 
     /** NEW — total number of ratings received. */
     private long totalRatings;
+
+    /**
+     * NEW — per-star counts for this user's received ratings, keyed 1-5.
+     * Only stars with at least one rating are present (e.g. a user with only
+     * 5-star ratings has a map with just {5: N}). Powers the rating
+     * histogram on the profile page with real data instead of a placeholder.
+     */
+    private Map<Integer, Long> ratingBreakdown;
 
     /**
      * NEW — number of completed trades.

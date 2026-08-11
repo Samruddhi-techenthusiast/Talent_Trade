@@ -104,19 +104,21 @@ function MeetingCard({ meeting, onCancel, onReschedule, cancelling }) {
 
             {/* Actions */}
             <div className="flex flex-wrap gap-2 pt-1">
-                {/* Join Google Meet — always shown if scheduled or ongoing */}
-                {(meeting.status === "SCHEDULED" ||
+                {/* Join meeting — only shown while the meeting is still joinable
+                    AND a real link exists (defensive: older/edge-case rows
+                    should never render a dead button) */}
+                {meeting.meetingLink && (meeting.status === "SCHEDULED" ||
                     meeting.status === "RESCHEDULED" ||
                     meeting.status === "ONGOING") && (
                     <a
-                        href={meeting.googleMeetLink}
+                        href={meeting.meetingLink}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 rounded-xl bg-primary-600 px-3 py-1.5
               text-xs font-semibold text-white hover:bg-primary-700 transition-colors"
                     >
                         <Video className="h-3.5 w-3.5" />
-                        Join Google Meet
+                        Join Meeting
                         <ExternalLink className="h-3 w-3 opacity-70" />
                     </a>
                 )}

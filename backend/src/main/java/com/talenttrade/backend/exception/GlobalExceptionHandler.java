@@ -13,6 +13,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -40,6 +41,32 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "File Too Large",
                 "File size exceeds the maximum limit of 5 MB. Please upload a smaller image.",
                 request);
+    }
+
+    /**
+     * Handler 3: any other malformed multipart request — most commonly a client
+     * that sent "Content-Type: multipart/form-data" without a boundary
+     * parameter (e.g. a hardcoded header overriding what axios/the browser
+     * would have generated), so the servlet container's part parser can't
+     * split the body into fields at all.
+     *
+     * MaxUploadSizeExceededException (handled above) is itself a subtype of
+     * MultipartException — Spring's handler resolution always prefers the
+     * more specific match, so that case is still routed to Handler 2, not
+     * here. This one only catches everything else: missing boundary,
+     * truncated body, wrong encoding, etc.
+     *
+     * Without this handler, any of those cases fell through to the generic
+     * Exception.class fallback at the bottom of this file and returned a
+     * bare, unhelpful 500 instead of a clear 400.
+     */
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<ApiErrorResponse> handleMultipartError(
+            MultipartException ex, HttpServletRequest request) {
+
+        log.warn("Malformed multipart request at {}: {}", request.getRequestURI(), ex.getMessage());
+        return build(HttpStatus.BAD_REQUEST, "Bad Request",
+                "The uploaded file could not be processed. Please try again.", request);
     }
 
     // ── Domain exceptions ─────────────────────────────────────────────────────
@@ -142,15 +169,6 @@ public class GlobalExceptionHandler {
         log.warn("Unauthorized access attempt: {}", ex.getMessage());
         return build(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage(), request);
     }
-
-    // ── Chat exceptions ────────────────────────────────────────────────────────
-
-   // @ExceptionHandler(ChatAccessDeniedException.class)
-   // public ResponseEntity<ApiErrorResponse> handleChatAccessDenied(
-   //         ChatAccessDeniedException ex, HttpServletRequest request) {
-     //   log.warn("Chat access denied: {}", ex.getMessage());
-   //     return build(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage(), request);
-   // }
 
     // ── Search exceptions (NEW) ───────────────────────────────────────────────
 

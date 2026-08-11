@@ -26,6 +26,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -142,11 +144,20 @@ public class UserServiceImpl implements UserService {
         // 2. Rating
         Double averageRating = null;
         long totalRatings = 0L;
+        Map<Integer, Long> ratingBreakdown = Map.of();
         try {
             averageRating = ratingRepository
                     .findAverageRatingByUserId(user.getId())
                     .orElse(null);
             totalRatings = ratingRepository.countByRatedUserId(user.getId());
+
+            // Object[0] is the star value (Integer per the entity field type),
+            // Object[1] is the COUNT(r) (Long, per JPQL aggregate convention).
+            ratingBreakdown = ratingRepository.countRatingsGroupedByStarsForUser(user.getId())
+                    .stream()
+                    .collect(Collectors.toMap(
+                            row -> (Integer) row[0],
+                            row -> (Long) row[1]));
         } catch (Exception e) {
             log.warn("Failed to load rating for user id={}: {}", user.getId(), e.getMessage());
         }
@@ -166,6 +177,7 @@ public class UserServiceImpl implements UserService {
         response.setLearnSkills(learnSkills);
         response.setAverageRating(averageRating);
         response.setTotalRatings(totalRatings);
+        response.setRatingBreakdown(ratingBreakdown);
         response.setCompletedTradesCount(completedTradesCount);
         return response;
     }

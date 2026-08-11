@@ -1,5 +1,6 @@
 package com.talenttrade.backend.service;
 
+import com.talenttrade.backend.dto.response.MatchResponseDTO;
 import com.talenttrade.backend.dto.response.UserMatchResponseDTO;
 import com.talenttrade.backend.security.UserPrincipal;
 
@@ -22,4 +23,17 @@ public interface MatchingService {
      *         excluding candidates with a score of 0 (no overlap at all)
      */
     List<UserMatchResponseDTO> getRecommendedUsers(UserPrincipal currentUser);
+
+    /**
+     * Returns every trade request the current user is a participant in
+     * (as sender or receiver, any status), each enriched with its most
+     * relevant scheduled meeting (if any) and whether the current user has
+     * already rated it. This is distinct from getRecommendedUsers(), which
+     * surfaces candidates the user hasn't traded with yet — this method
+     * surfaces the user's actual established trade relationships.
+     *
+     * @param currentUser resolved from JWT
+     * @return matches sorted newest-first
+     */
+    List<MatchResponseDTO> getMyMatches(UserPrincipal currentUser);
 }

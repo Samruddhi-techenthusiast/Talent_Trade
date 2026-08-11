@@ -17,6 +17,7 @@ import Dashboard     from "./pages/Dashboard";
 import Profile       from "./pages/Profile";
 import Skills        from "./pages/Skills";
 import Matches       from "./pages/Matches";
+import MyMatches     from "./pages/MyMatches";
 import Trades        from "./pages/Trades";
 import Ratings       from "./pages/Ratings";
 import Notifications from "./pages/Notifications";
@@ -65,6 +66,7 @@ export default function App() {
                     <Route path="/profile/:id"   element={<Protected><Profile /></Protected>} />
                     <Route path="/skills"        element={<User><Skills /></User>}        />
                     <Route path="/matches"       element={<User><Matches /></User>}       />
+                    <Route path="/my-matches"    element={<User><MyMatches /></User>}     />
                     <Route path="/trades"        element={<User><Trades /></User>}        />
                     <Route path="/ratings"       element={<User><Ratings /></User>}       />
                     <Route path="/notifications" element={<User><Notifications /></User>} />

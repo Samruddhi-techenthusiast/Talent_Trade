@@ -61,7 +61,22 @@ public class Meeting {
     private LocalTime endTime;
 
     @Column(nullable = false, length = 300)
-    private String googleMeetLink;
+    private String meetingLink;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @Builder.Default
+    private MeetingProvider meetingProvider = MeetingProvider.JITSI;
+
+    /**
+     * When the meeting link/room itself was generated. Distinct from
+     * {@code createdAt} (when the Meeting row was created) so that if a
+     * meeting is ever re-linked to a new room in the future, the two
+     * timestamps can diverge — today they're set together, but keeping
+     * them separate avoids a second schema change later.
+     */
+    @Column(nullable = false)
+    private LocalDateTime meetingCreatedAt;
 
     @Column(length = 150)
     private String topic;

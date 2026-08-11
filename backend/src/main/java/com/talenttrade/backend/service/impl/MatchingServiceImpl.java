@@ -1,14 +1,22 @@
 package com.talenttrade.backend.service.impl;
 
+import com.talenttrade.backend.dto.response.MatchResponseDTO;
 import com.talenttrade.backend.dto.response.SkillOptionDTO;
 import com.talenttrade.backend.dto.response.UserMatchResponseDTO;
+import com.talenttrade.backend.model.entity.Meeting;
+import com.talenttrade.backend.model.entity.MeetingStatus;
 import com.talenttrade.backend.model.entity.Notification;
 import com.talenttrade.backend.model.entity.NotificationType;
+import com.talenttrade.backend.model.entity.Rating;
 import com.talenttrade.backend.model.entity.Skill;
 import com.talenttrade.backend.model.entity.SkillType;
+import com.talenttrade.backend.model.entity.TradeRequest;
 import com.talenttrade.backend.model.entity.User;
+import com.talenttrade.backend.repository.MeetingRepository;
 import com.talenttrade.backend.repository.NotificationRepository;
+import com.talenttrade.backend.repository.RatingRepository;
 import com.talenttrade.backend.repository.SkillRepository;
+import com.talenttrade.backend.repository.TradeRequestRepository;
 import com.talenttrade.backend.repository.UserRepository;
 import com.talenttrade.backend.security.UserPrincipal;
 import com.talenttrade.backend.service.MatchingService;
@@ -21,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,6 +44,9 @@ public class MatchingServiceImpl implements MatchingService {
     private final SkillRepository        skillRepository;
     private final NotificationService    notificationService;
     private final NotificationRepository notificationRepository;
+    private final TradeRequestRepository tradeRequestRepository;
+    private final MeetingRepository      meetingRepository;
+    private final RatingRepository       ratingRepository;
 
     // ── Scoring constants ────────────────────────────────────────────────────
     private static final int FIRST_TEACH_MATCH_SCORE = 50;
@@ -187,5 +199,59 @@ public class MatchingServiceImpl implements MatchingService {
             notificationService.createNotification(
                     me, "New Match Found", message, NotificationType.NEW_MATCH_FOUND);
         }
+    }
+
+    // ── My Matches (established trade relationships) ────────────────────────────
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<MatchResponseDTO> getMyMatches(UserPrincipal currentUser) {
+        Long userId = currentUser.getId();
+
+        List<TradeRequest> trades = tradeRequestRepository.findBySenderIdOrReceiverId(userId);
+        if (trades.isEmpty()) {
+            return List.of();
+        }
+
+        List<Long> tradeIds = trades.stream().map(TradeRequest::getId).toList();
+
+        // Batch-fetch meetings and ratings for all trades in two queries total,
+        // instead of two queries PER trade (N+1).
+        Map<Long, Meeting> latestMeetingByTradeId = meetingRepository.findByTradeRequestIdIn(tradeIds)
+                .stream()
+                .collect(Collectors.toMap(
+                        m -> m.getTradeRequest().getId(),
+                        m -> m,
+                        // A trade can in principle have more than one Meeting row
+                        // (createMeeting has no guard against being called twice).
+                        // Prefer the one created most recently, and among ties
+                        // prefer a non-cancelled one, so a stale cancelled meeting
+                        // never shadows a fresh reschedule.
+                        (a, b) -> {
+                            if (a.getStatus() == MeetingStatus.CANCELLED
+                                    && b.getStatus() != MeetingStatus.CANCELLED) return b;
+                            if (b.getStatus() == MeetingStatus.CANCELLED
+                                    && a.getStatus() != MeetingStatus.CANCELLED) return a;
+                            return a.getMeetingCreatedAt().isAfter(b.getMeetingCreatedAt()) ? a : b;
+                        },
+                        HashMap::new
+                ));
+
+        Set<Long> tradeIdsRatedByMe = ratingRepository
+                .findByTradeIdInAndRaterUserId(tradeIds, userId)
+                .stream()
+                .map(r -> r.getTrade().getId())
+                .collect(Collectors.toSet());
+
+        List<MatchResponseDTO> result = new ArrayList<>(trades.size());
+        for (TradeRequest trade : trades) {
+            Meeting meeting = latestMeetingByTradeId.get(trade.getId());
+            boolean hasRated = tradeIdsRatedByMe.contains(trade.getId());
+            result.add(MatchResponseDTO.fromEntities(trade, meeting, hasRated));
+        }
+
+        // findBySenderIdOrReceiverId already orders by createdAt DESC, and the
+        // loop above preserves that order — result is already newest-first.
+        return result;
     }
 }

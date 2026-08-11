@@ -17,11 +17,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Base64;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -33,6 +35,14 @@ public class MeetingServiceImpl implements MeetingService {
     private final NotificationService    notificationService;
 
     private static final Set<Integer> ALLOWED_DURATIONS = Set.of(30, 60, 90, 120);
+
+    // Jitsi room names are the entire access control for a public room — anyone
+    // who knows the URL can join. 128 bits of SecureRandom entropy (not
+    // UUID.randomUUID(), which is fine cryptographically but reads as
+    // guess-able "just an ID" to anyone glancing at the URL) makes the room
+    // name unguessable in practice while staying URL-safe.
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final int ROOM_TOKEN_BYTES = 16;
 
     // ── Create ────────────────────────────────────────────────────────────────
 
@@ -80,7 +90,9 @@ public class MeetingServiceImpl implements MeetingService {
                 .endTime(endTime)
                 .durationMinutes(request.getDurationMinutes())
                 .topic(topic)
-                .googleMeetLink(generateGoogleMeetLink())
+                .meetingLink(generateJitsiMeetingLink(trade.getId()))
+                .meetingProvider(MeetingProvider.JITSI)
+                .meetingCreatedAt(LocalDateTime.now())
                 .status(MeetingStatus.SCHEDULED)
                 .build();
 
@@ -225,11 +237,25 @@ public class MeetingServiceImpl implements MeetingService {
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    private String generateGoogleMeetLink() {
-        String uuid = UUID.randomUUID().toString().replace("-", "");
-        return "https://meet.google.com/"
-                + uuid.substring(0, 3) + "-"
-                + uuid.substring(3, 7) + "-"
-                + uuid.substring(7, 10);
+    /**
+     * Builds a real, immediately-joinable Jitsi Meet room URL.
+     *
+     * meet.jit.si creates a room on demand the moment the first participant
+     * opens it — there's no API call, account, or credential needed for this
+     * to be a genuine working meeting (unlike the previous implementation,
+     * which fabricated a meet.google.com-shaped URL that pointed nowhere).
+     *
+     * The room name embeds the trade id (for human traceability in logs/support)
+     * plus a 128-bit SecureRandom token, base64url-encoded and stripped of
+     * padding so it's a clean URL path segment. The token is what actually
+     * secures the room — Jitsi's only access control for a public room is
+     * "do you know the exact URL" — the trade id alone would be guessable.
+     */
+    private String generateJitsiMeetingLink(Long tradeId) {
+        byte[] tokenBytes = new byte[ROOM_TOKEN_BYTES];
+        SECURE_RANDOM.nextBytes(tokenBytes);
+        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
+        String roomName = "TalentTrade-" + tradeId + "-" + token;
+        return "https://meet.jit.si/" + roomName;
     }
 }
