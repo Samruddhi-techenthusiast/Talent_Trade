@@ -356,7 +356,7 @@ function ScheduleMeetingModal({ isOpen, onClose, onSuccess }) {
                 <div className="rounded-xl bg-primary-50 border border-primary-100 px-3 py-2.5 flex items-start gap-2">
                     <Video className="h-4 w-4 text-primary-600 mt-0.5 flex-shrink-0" />
                     <p className="text-xs text-primary-700">
-                        A Google Meet link will be automatically generated and shared with both participants.
+                        A Jitsi Meet link will be automatically generated and shared with both participants — no account needed to join.
                     </p>
                 </div>
 

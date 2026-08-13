@@ -3,6 +3,8 @@ package com.talenttrade.backend.exception;
 import com.talenttrade.backend.dto.response.ApiErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -223,6 +225,48 @@ public class GlobalExceptionHandler {
                 .build();
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
+
+    // ── Database-level exceptions ────────────────────────────────────────────
+    //
+    // Without these, ANY schema mismatch, constraint violation, or SQL failure
+    // (e.g. a column the ORM expects but the actual table doesn't have, a
+    // unique-constraint clash, a value too long for its column) fell through
+    // to the generic Exception.class handler below and came back as a bare,
+    // unhelpful 500 — indistinguishable from every other kind of failure.
+    // Splitting this out means the *next* time something like that happens,
+    // it's diagnosable from the server log in seconds instead of a full
+    // manual trace through every layer.
+
+    /**
+     * Specific case: a unique constraint or FK violation (e.g. duplicate
+     * email, duplicate skill name+type per user). More common as a genuine
+     * user-facing error than the broader DataAccessException below, so it
+     * gets its own message and a 409 Conflict instead of a 500.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(
+            DataIntegrityViolationException ex, HttpServletRequest request) {
+
+        log.error("Data integrity violation at {}: {}", request.getRequestURI(), ex.getMessage(), ex);
+        return build(HttpStatus.CONFLICT, "Conflict",
+                "This operation conflicts with existing data (e.g. a duplicate value).", request);
+    }
+
+    /**
+     * Catch-all for every other Spring Data / JDBC failure — including the
+     * "table doesn't have the column the entity expects" class of bug that
+     * ddl-auto=update can silently leave behind. Logged at ERROR with the
+     * full exception (including the real SQL error message) so it shows up
+     * immediately in the server console instead of requiring a manual trace.
+     */
+    @ExceptionHandler(DataAccessException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataAccessException(
+            DataAccessException ex, HttpServletRequest request) {
+
+        log.error("Database error at {}: {}", request.getRequestURI(), ex.getMostSpecificCause().getMessage(), ex);
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Database Error",
+                "A database error occurred while processing your request.", request);
     }
 
     // ── Fallback ──────────────────────────────────────────────────────────────

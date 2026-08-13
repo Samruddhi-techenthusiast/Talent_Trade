@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
@@ -26,8 +27,21 @@ public class NotificationServiceImpl implements NotificationService {
 
     // ── Internal creation API ────────────────────────────────────────────────
 
+    // REQUIRES_NEW is deliberate: callers such as
+    // MatchingServiceImpl.getRecommendedUsers run inside
+    // @Transactional(readOnly = true). Spring's JpaTransactionManager marks
+    // the underlying JDBC connection read-only for the whole duration of a
+    // read-only transaction, and MySQL Connector/J enforces that flag at the
+    // driver level. With the default REQUIRED propagation, this method would
+    // join that same read-only connection and the INSERT in
+    // notificationRepository.save() below would fail with
+    // "java.sql.SQLException: Connection is read-only. Queries leading to
+    // data modification are not allowed" — surfacing as a 500 on
+    // GET /api/match/recommendations any time a match actually crosses the
+    // notify threshold. REQUIRES_NEW opens a separate, writable transaction
+    // (and connection) regardless of what the caller's transaction looks like.
     @Override
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void createNotification(User recipient, String title, String message,
                                    NotificationType notificationType) {
 
