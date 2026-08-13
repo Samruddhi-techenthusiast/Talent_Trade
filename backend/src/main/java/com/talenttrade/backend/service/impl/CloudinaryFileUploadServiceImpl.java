@@ -1,6 +1,7 @@
 package com.talenttrade.backend.service.impl;
 
 import com.cloudinary.Cloudinary;
+import com.cloudinary.Transformation;
 import com.cloudinary.utils.ObjectUtils;
 import com.talenttrade.backend.exception.FileUploadException;
 import com.talenttrade.backend.service.FileUploadService;
@@ -39,6 +40,25 @@ public class CloudinaryFileUploadServiceImpl implements FileUploadService {
             // from user-controlled filenames.
             String publicId = folder + "/" + UUID.randomUUID();
 
+            // IMPORTANT: this must be a com.cloudinary.Transformation instance, not a
+            // raw List<Map<...>>. The Cloudinary SDK only knows how to serialize the
+            // "transformation" upload param into proper transformation-string syntax
+            // (e.g. "w_400,h_400,c_fill,g_face,q_auto,f_auto") when it's given a
+            // Transformation object. A List<Map<String,Object>> gets serialized via
+            // each element's Object.toString(), which produces literal Java Map text
+            // like "{width=400, height=400, crop=fill, gravity=face, ...}" — Cloudinary
+            // then tries to parse that text as transformation components split on
+            // commas, and rejects the first one it can't recognize (hence the
+            // "Invalid transformation component - [{gravity=face" error, cut off right
+            // at the comma inside the Map's own toString()).
+            Transformation<?> transformation = new Transformation<>()
+                    .width(400)
+                    .height(400)
+                    .crop("fill")
+                    .gravity("face")
+                    .quality("auto")
+                    .fetchFormat("auto");
+
             Map<?, ?> uploadResult = cloudinary.uploader().upload(
                     file.getBytes(),
                     ObjectUtils.asMap(
@@ -49,16 +69,7 @@ public class CloudinaryFileUploadServiceImpl implements FileUploadService {
                             // face-detection focus, auto quality, auto format (WebP on
                             // modern browsers). This is free and dramatically reduces
                             // bandwidth without any effort from the frontend.
-                            "transformation",  List.of(
-                                    Map.of(
-                                            "width",   400,
-                                            "height",  400,
-                                            "crop",    "fill",
-                                            "gravity", "face",
-                                            "quality", "auto",
-                                            "fetch_format", "auto"
-                                    )
-                            )
+                            "transformation",  transformation
                     )
             );
 
@@ -70,8 +81,28 @@ public class CloudinaryFileUploadServiceImpl implements FileUploadService {
             return new String[]{ secureUrl, returnedPublicId };
 
         } catch (IOException e) {
-            log.error("Cloudinary upload failed: {}", e.getMessage(), e);
+            // Genuine network/connectivity failure (timeout, DNS, SSL, etc.)
+            log.error("Cloudinary upload failed (I/O): {}", e.getMessage(), e);
             throw new FileUploadException("Image upload failed. Please try again.", e);
+
+        } catch (RuntimeException e) {
+            // Cloudinary's Java SDK signals server-side / HTTP-level failures
+            // (invalid api_key or api_secret, invalid signature, disabled
+            // account, quota exceeded, etc.) as an unchecked RuntimeException,
+            // NOT an IOException — see
+            // https://cloudinary.com/documentation/java_image_and_video_upload
+            // ("In case of a server error or an HTTP error a RuntimeException
+            // is thrown"). Without this catch, that exception escaped straight
+            // past this method and was reported to the client as a generic,
+            // content-free 500 by GlobalExceptionHandler's Exception.class
+            // fallback instead of a real, actionable error. e.getMessage()
+            // is Cloudinary's own error text (e.g. "Server returned
+            // unexpected status code - 401 - {...}") — safe to log and to
+            // surface to the client since it never includes the api_secret
+            // itself, only the request outcome.
+            log.error("Cloudinary upload failed (API/HTTP error): {}", e.getMessage(), e);
+            throw new FileUploadException(
+                    "Image upload failed: " + e.getMessage(), e);
         }
     }
 
